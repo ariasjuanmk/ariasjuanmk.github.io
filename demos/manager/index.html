@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mánager Fútbol 2026 — Edición Argentina</title>
 <meta name="description" content="Simulador de resultados de fútbol argentino al estilo de los manager de los 90: Liga Profesional, Primera Nacional, Primera B Metropolitana, Copa Argentina, Libertadores y Sudamericana.">
-<!-- ADSENSE: pegá acá el script de tu cuenta, por ejemplo:
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
--->
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@500;600;700&display=swap');
 /* Pantalla de juego estilo manager de fines de los 90, pulida */
@@ -17,7 +15,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;font-family:var(--f2);font-size:14px;color:#fff;line-height:1.25}
 body{background:#040a28 radial-gradient(ellipse 80% 60% at 50% 0%,#18328a 0%,#0a1650 45%,#040a28 100%) fixed;min-height:100vh}
-.shell{display:grid;grid-template-columns:170px minmax(0,1fr) 170px;gap:14px;max-width:1560px;margin:0 auto;padding:10px}
+.shell{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:0 auto;padding:10px}
 .ad{position:sticky;top:10px;align-self:start;height:600px;border:1px solid #2a3f8f;border-radius:8px;background:rgba(3,8,40,.6);color:#5f73b8;display:flex;align-items:center;justify-content:center;text-align:center;font:600 12px var(--f2);letter-spacing:1px}
 .ad-mobile{display:none;min-height:90px;border:1px solid #2a3f8f;border-radius:8px;background:rgba(3,8,40,.6);color:#5f73b8;align-items:center;justify-content:center;font-size:12px;margin-top:10px}
 @media (max-width:1180px){.shell{grid-template-columns:minmax(0,1fr)}.ad{display:none}.ad-mobile{display:flex}}
@@ -747,13 +745,10 @@ table.pct{width:100%;border-collapse:separate;border-spacing:0 3px;font:bold 14p
 </head>
 <body>
 <div class="shell">
-  <aside class="ad" id="ad-left"><!-- ADSENSE bloque vertical (160x600 / 120x600). Reemplazá este comentario por tu <ins class="adsbygoogle" ...></ins> -->ESPACIO<br>PUBLICITARIO<br>160×600</aside>
   <div>
     <div id="app"></div>
     <div class="footer-tools"><button class="btn sm" data-act="export">EXPORTAR PARTIDA</button><button class="btn sm" data-act="import">IMPORTAR PARTIDA</button></div>
-    <div class="ad-mobile"><!-- ADSENSE bloque horizontal para celular (320x100) -->ESPACIO PUBLICITARIO</div>
   </div>
-  <aside class="ad" id="ad-right"><!-- ADSENSE bloque vertical (160x600) -->ESPACIO<br>PUBLICITARIO<br>160×600</aside>
 </div>
 <input type="file" id="fileimp" accept=".json,application/json" style="display:none">
 <div id="toast"></div>
