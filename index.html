@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Juan Simón Arias</title>
+<meta name="description" content="Portfolio de Juan Simón Arias: herramientas con IA para negocios, proyectos, música, deporte y seguridad.">
+<meta name="claude:search" content="Portfolio personal minimalista de proyectos de software hechos con IA, con fondo blanco, texto negro y detalles en amarillo y rojo. Arriba hay un índice numerado de proyectos; debajo, fichas con el problema, lo que se hizo, el resultado y las herramientas, filtros por área y una lista de proyectos chicos. Parecido a una web de portfolio de desarrollador de estilo suizo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Hallmark · checked: 2026-12-08 · genre: editorial (inferred)
+ * floor: 0 FAIL · fixed: 7a, 34, 48, 24b, 26b, 38iii, 58, F23, focus, arrows, meta dots
+ * built: the project · redesign: polish · v2.0.0
+ * waive 7b · near-white kept: the owner asked for a white ground with black text */
+/* VOICE minimal personal site, calm and exact, for recruiters and clients
+   IDEA a printed Swiss-style project index: numbered rows, hairlines, lots of white
+   PICTURE the index itself, large, every project on one line with area and stack
+   COLOUR white and black only; yellow marks highlights, red marks numbers and pending items
+   TYPE Inter Tight 700 + Inter
+   LAYOUT name and intro across the top, full-width index beneath; phone: rows stack */
+:root{color-scheme:light;--bg:#fdfdfb;--ink:#0b0b0b;--muted:#5f5f5f;--line:#e3e3e3;--soft:#f6f6f3;--yel:#ffd400;--red:#e5262c;--on-ink:#fdfdfb;--display:"Inter Tight",Inter,system-ui,sans-serif;--text:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--text);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);overflow-wrap:break-word;min-width:0;font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button:active,a:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:16px;border-bottom:1px solid var(--line)}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 24px}
+.top nav a{text-decoration:none;font-weight:500;font-size:15px;padding:12px 0}
+.top nav a:hover{box-shadow:inset 0 -3px 0 var(--yel)}
+.mark{font-family:var(--display);font-weight:700;font-size:18px}
+.mark i{display:inline-block;width:10px;height:10px;background:var(--red);border-radius:50%;margin-left:4px}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end;padding-top:clamp(36px,6vw,88px)}
+.hero h1{font-size:clamp(48px,8vw,104px)}
+.hero h1::after{content:"";display:block;width:96px;height:8px;background:var(--yel);margin-top:20px}
+.hero p{margin:0;font-size:18px;max-width:42ch;color:var(--muted)}
+.hero p b{color:var(--ink);font-weight:600}
+</style>
+<header class="band" style="padding-bottom:0">
+ <div class="in">
+  <div class="top">
+   <span class="mark">Juan Simón Arias<i></i></span>
+   <nav><a href="#indice">Índice</a><a href="#proyectos">Proyectos</a><a href="#otros">Otros</a><a href="#contacto">Contacto</a><a href="CV-Juan-Simon-Arias.pdf" download="CV-Juan-Simon-Arias.pdf">CV</a></nav>
+  </div>
+  <div class="hero">
+   <h1>Juan Simón Arias</h1>
+   <p>Desarrollo herramientas con IA para <b>negocios, proyectos, música, deporte y seguridad.</b></p>
+  </div>
+ </div>
+</header>
+
+<style>
+.idx{margin-top:clamp(28px,4vw,48px);border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr) 28px;gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line);text-decoration:none;cursor:pointer}
+.row:hover,.row:focus-visible{background:var(--yel);color:var(--ink);outline:none}
+.row:hover .rn,.row:focus-visible .rn,.row:hover .ra,.row:focus-visible .ra{color:var(--ink)}
+.rn{font-family:var(--display);font-weight:700;color:var(--red);font-variant-numeric:tabular-nums;padding-left:8px}
+.rt{font-family:var(--display);font-weight:700;font-size:clamp(20px,2.4vw,28px);letter-spacing:-.02em}
+.ra{color:var(--muted);font-size:15px}
+.rg{font-size:20px;text-align:right;padding-right:8px}
+.idxhead{display:grid;grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr) 28px;gap:16px;padding:12px 0;font-size:13px;color:var(--muted)}
+@media(max-width:720px){.row{grid-template-columns:40px minmax(0,1fr) 20px;row-gap:2px}.row .ra{grid-column:2}.row .rs{display:none}.rg{grid-row:1;grid-column:3}.idxhead{display:none}}
+</style>
+<section class="band" id="indice" style="padding-top:0">
+ <div class="in">
+  <div class="idx">
+   <div class="idxhead"><span style="padding-left:8px">N.º</span><span>Proyecto</span><span>Área</span><span>Herramientas</span><span></span></div>
+   <div id="rows"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.sec h2{font-size:clamp(34px,4.5vw,52px)}
+.lead{color:var(--muted);margin:12px 0 0;max-width:60ch}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 28px}
+.filters button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button:hover{border-color:var(--ink)}
+.filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.card{border-top:1px solid var(--line);padding:28px 0 32px;display:flex;flex-direction:column;gap:12px}
+.card.big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start;border-top:2px solid var(--ink)}
+.card[hidden]{display:none}
+.ttl{display:flex;gap:16px;align-items:baseline}
+.ttl .n{font-family:var(--display);font-weight:700;color:var(--red);font-size:18px;font-variant-numeric:tabular-nums}
+.ttl h3{font-size:30px}
+.big .ttl h3{font-size:clamp(30px,3.4vw,42px)}
+.one{margin:0;font-size:17px;font-weight:500}
+dl{margin:0;display:grid;gap:12px}
+dt{font-weight:600;font-size:14px;color:var(--muted)}
+dd{margin:2px 0 0}
+dd ul{margin:0;padding-left:20px}
+.res dd{box-shadow:inset 3px 0 0 var(--yel);padding-left:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.go{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:12px 20px;border-radius:999px;background:var(--yel);color:var(--ink);font-weight:600;text-decoration:none}
+.go:hover{background:var(--ink);color:var(--on-ink)}
+.todo{font-size:13px;color:var(--red);font-weight:600}
+.shot{aspect-ratio:16/10;background:var(--soft);border:1px solid var(--line);position:relative;display:flex;flex-direction:column}
+.shot .bar{height:26px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:0 12px}
+.shot .bar i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.shot .bar i:first-child{background:var(--red)}.shot .bar i:nth-child(2){background:var(--yel)}
+.shot .body{flex:1;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:clamp(44px,6vw,80px);letter-spacing:-.04em}
+.pic{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--line);background:var(--soft)}
+.sub .pic{margin-bottom:8px}
+.shot small{position:absolute;bottom:8px;right:12px;font-size:13px;color:var(--muted)}
+@media(max-width:860px){.card.big{grid-template-columns:1fr;gap:20px}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+</style>
+<main>
+<section class="band sec" id="proyectos">
+ <div class="in">
+  <h2>Proyectos</h2>
+  <p class="lead">Primero los que tienen usuarios reales; después, los más técnicos. Cada ficha cuenta el problema, lo que hice y con qué.</p>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="cards"></div>
+ </div>
+</section>
+
+<style>
+.others{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 28px;margin-top:24px;border-top:2px solid var(--ink)}
+.sub{padding:20px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.sub b{font-family:var(--display);font-size:20px;letter-spacing:-.01em}
+.sub span{font-size:15px;color:var(--muted)}
+@media(max-width:1100px){.others{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.others{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.others{grid-template-columns:1fr}}
+</style>
+<section class="band sec" id="otros">
+ <div class="in">
+  <h2>Otros proyectos</h2>
+  <p class="lead">Herramientas más chicas y experimentos.</p>
+  <div class="others" id="others"></div>
+ </div>
+</section>
+
+<style>
+.prof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin-top:24px}
+.prof h3{font-size:26px;margin-bottom:8px}
+.prof p{margin:0;color:var(--muted);max-width:52ch}
+@media(max-width:860px){.prof{grid-template-columns:1fr;gap:24px}}
+</style>
+<section class="band sec">
+ <div class="in">
+  <h2>Cómo trabajo</h2>
+  <div class="prof">
+   <div><h3>Del problema a la herramienta</h3><p>Arranco por alguien que necesita algo: una cafetería que no controla su stock, una escuela de técnicos sin software de video. Construyo para ese uso concreto.</p></div>
+   <div><h3>Desarrollo asistido por IA</h3><p>Uso Claude, Claude Code, Google Antigravity, Google AI Studio y Gemini para diseñar, programar y probar rápido, y sumo IA dentro de los productos cuando aporta: lectura de facturas, chatbots, análisis de video.</p></div>
+   <div><h3>Más allá de la IA</h3><p>Tengo estudios de Python básico y SQL, y una noción de arquitectura de software y servidores. Eso me permite pensar cómo se estructura un sistema, y no solo pedirle código a la IA.</p></div>
+   <div><h3>Seguridad en cada proyecto</h3><p>Antes de publicar, cada proyecto pasa por un control de seguridad: lo audito con Guardián, mi propia herramienta, para detectar vulnerabilidades, claves expuestas y dependencias con fallas conocidas, y corrijo lo que encuentra antes de que salga a producción.</p></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<style>
+.foot{background:var(--bg);color:var(--ink);border-top:2px solid var(--ink)}
+.foot h2{font-size:clamp(36px,5vw,60px)}
+.foot .r{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:24px}
+.foot a.btn{display:inline-flex;align-items:center;min-height:44px;padding:12px 24px;border-radius:999px;background:var(--yel);color:var(--ink);font-weight:600;text-decoration:none}
+.foot button{font:inherit;min-height:44px;padding:12px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.foot button:hover{background:var(--ink);color:var(--on-ink)}
+.foot .cvlink{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-decoration-color:var(--yel);text-decoration-thickness:3px;text-underline-offset:4px}
+.foot .mail{font-size:18px}
+.foot small{display:block;margin-top:32px;color:var(--muted);font-size:13px}
+</style>
+<footer class="foot band" id="contacto">
+ <div class="in">
+  <h2>¿Armamos algo juntos?</h2>
+  <p style="max-width:56ch;margin:12px 0 0;color:var(--muted)">Si tenés un proyecto que necesita una herramienta a medida, escribime.</p>
+  <div class="r">
+   <a class="btn" href="mailto:ariasjuan.mk@gmail.com">Escribir un mail</a>
+   <span class="mail">ariasjuan.mk@gmail.com</span>
+   <a class="cvlink" href="CV-Juan-Simon-Arias.pdf" download="CV-Juan-Simon-Arias.pdf">Descargar mi CV</a>
+   <button id="copy" type="button">Copiar mail</button>
+  </div>
+  <small>Juan Simón Arias, 2026</small>
+ </div>
+</footer>
+
+<script>
+{
+const P=[
+{id:"atfa",img:"img/atfa.webp",t:"Videoanálisis táctico para ATFA 194",a:"dep",big:true,one:"Herramienta de videoanálisis inspirada en LongoMatch, hecha para una escuela de técnicos.",prob:"Los clubes de la región tienen poco personal técnico y no pueden pagar software profesional de análisis.",did:["Panel de etiquetado con botones y atajos de teclado: ataque, defensa, recuperación, tiro, gol, tarjetas","Línea de tiempo por tipo de jugada, listas de video y repeticiones","Herramientas de dibujo sobre el video (flechas, zonas, marcas) y pizarra táctica","Estadísticas del partido y opciones para compartir","Módulo de análisis en vivo","Control remoto desde el celular o la tablet","Conexión en vivo con el banco de suplentes para compartir jugadas y comentarios por chat","Estudio previo de LongoMatch: funciones, precios y competencia"],res:"Se entrega sin costo a la Escuela de DT ATFA 194 como aporte a la institución.",tools:["Claude Code","Análisis de video"]},
+{id:"tanuki",img:"img/tanuki.webp",t:"Tanuki POS + Contabilidad",a:"neg",big:true,one:"Sistema integral de gestión para una cafetería real.",prob:"La cafetería Tanuki llevaba ventas, stock y cuentas por separado y a mano.",did:["Caja con pedidos para llevar o tomar en el local y cobro en efectivo, QR o transferencia","Control de stock por recetas y módulo de producción","Compras, proveedores, gastos, balance y reportes","Clientes con tarjeta de sellos, personal con fichaje de entrada y salida","Facturador electrónico conectado con ARCA","Control remoto desde el celular o la tablet","Asistente con IA (Maestro), lectura de facturas y recordatorio de copias de seguridad"],res:"Hecho para un negocio real y su día a día, a partir de un PRD propio.",tools:["App de escritorio","Google AI Studio","Gemini","ARCA"]},
+{id:"bar",img:"img/bar.webp",url:"https://sistemabar.com.ar/",t:"Sistema Bar",a:"dep",big:true,one:"Un VAR gratis para partidos de fútbol entre amigos: se filma con el celular y el árbitro revisa la jugada en cámara lenta.",prob:"En los partidos entre amigos cada jugada dudosa termina en una discusión de 20 minutos.",did:["El árbitro crea el partido y comparte un código o QR; cada equipo filma desde su lado","Dos desafíos por equipo y cámara lenta sincronizada de los últimos dos minutos desde los dos ángulos","Chat y audio en vivo entre el árbitro y los camarógrafos","Sistema anti-trampa: el equipo que no grabó la jugada pierde sus desafíos","Sin registro, en el navegador del celular, la tablet o la PC, en castellano e inglés"],res:"Publicado y en línea en sistemabar.com.ar, gratis para cualquiera.",tools:["Web app","Video en tiempo real","SEO"]},
+{id:"koinonia",img:"img/koinonia.webp",url:"https://koinonia-topaz.vercel.app/",t:"Koinonía",a:"com",big:true,one:"App web gratis para que cristianos de todas las tradiciones se conozcan cerca suyo.",prob:"Quienes buscan amistad, comunidad o pareja con alguien que comparta su fe no tienen un espacio pensado para eso.",did:["Perfiles con ciudad, iglesia o tradición y qué busca cada uno: amistad, pareja, grupo de oración, estudio bíblico, servicio o música","Descubrimiento por distancia con filtros: conectar, pasar u orar por alguien","Chat privado que se abre solo con interés mutuo","Muro de la comunidad con versículos, reflexiones, fotos, pedidos de oración y versículo del día","Seguridad: solo mayores de 18, verificación con selfie, código de conducta, denuncias y bloqueo","Se instala desde el navegador en el celular, sin tienda de apps"],res:"Publicada y en línea, gratis.",tools:["Web app","PWA","Vercel"]},
+{id:"aerus",img:"img/aerus.webp",t:"AERUS Sessions",a:"mus",big:true,one:"Salas para tocar, grabar y producir música a distancia, en tiempo real.",prob:"Producir con otros músicos a distancia suele significar mandar archivos de ida y vuelta, sin escucharse en vivo.",did:["Salas con código de acceso para hasta 10 personas, con aprobación de cada ingreso","Audio en vivo del micrófono, del PC y del DAW, con calidad y latencia ajustables","Pantalla compartida del DAW y pedido de control remoto","Supresión de ruido, push-to-talk, chat, grabación, transcripción y asistente"],res:"Versión 0.8.3 publicada como app de escritorio con instalador propio.",tools:["App de escritorio","Audio en tiempo real","Windows"]},
+{id:"guardian",img:"img/guardian.webp",t:"Guardián Defensivo",a:"seg",big:true,one:"Audita tu código, vigila en vivo los ataques a tu PC y a tus apps, y te ayuda a cerrar los agujeros.",prob:"Un desarrollador o un negocio chico no tiene un equipo de seguridad que revise su código ni que mire quién intenta entrar.",did:["Auditor de código para JavaScript, TypeScript, Python, PHP, Ruby, Go, Java, C#, scripts, configuración y HTML: detecta inyecciones, eval, TLS débil, CORS abierto, secretos hardcodeados, SSRF, cripto débil, JWT fijo y más","Secretos detectados por entropía y dependencias revisadas contra CVEs conocidos (npm audit, pip-audit, osv-scanner, Semgrep opcional)","Hallazgos con nivel de confianza, filtros, línea base, corrección automática con respaldo y deshacer, e informe en PDF o Markdown","Defensa en vivo: ataques en logs de nginx/Apache, acciones sospechosas en el registro de auditoría de tus apps (ventas anuladas, fuera de horario, accesos denegados), y logins fallidos, RDP y escaneos de puertos en Windows","Riesgo por IP, detección de fuerza bruta y filtro de falsos positivos de la red local, con notificaciones de Windows e historial exportable","Endurecimiento: lista lo que hay que reforzar y deja listo el arreglo cuando es mecánico","Agente para Claude Code con subagentes (centinela, auditor, respondedor) y comandos /vigilar, /auditar e /informe"],res:"Siempre propone, nunca rompe: no ataca ni escanea a terceros, no bloquea ni borra, y no modifica el código sin tu aprobación.",tools:["Claude Code","Semgrep","OSV","Windows"]},
+{id:"cutline",big:true,img:"img/cutline.webp",t:"ÆRUS Cutline Pro",a:"com",one:"Editor de video de escritorio, con línea de tiempo, efectos, textos y transiciones.",prob:"Editar transmisiones largas de partidos sin depender de editores pesados o pagos.",did:["Proyectos con biblioteca de medios y proxies livianos","Línea de tiempo con pistas de video y audio","Plantillas, textos, stickers, efectos y transiciones","Exportación del video final"],res:"",tools:["App de escritorio","Video"]},
+{id:"manager",big:true,img:"img/manager.webp",t:"Mánager Fútbol 2026",a:"dep",one:"Simulador de gestión de fútbol argentino al estilo PC Fútbol, en el navegador.",prob:"Los clásicos mánager de fútbol no tienen una edición argentina actual.",did:["Gestión de plantel, tácticas y temporada","Se juega directo en el navegador, sin instalar"],res:"",tools:["Claude","HTML/JS"]},
+{id:"plc",big:true,img:"img/plc.webp",t:"Descifrador de programas PLC",a:"seg",one:"Toma un programa de PLC heredado, lo explica, lo simula en vivo y dice por qué no arranca.",prob:"Los programas heredados (por ejemplo de Siemens S7-300 en AWL) suelen venir sin un solo comentario.",did:["Lee exportaciones de TIA Portal o STEP 7 (AWL/STL, SCL, XML) y fotos del Ladder","Explica cada red en castellano","Simulación en vivo del proceso con entradas que se pueden forzar","Detecta fallas de lógica, como falta de histéresis o alarmas que no saltan"],res:"",tools:["Claude","HTML/JS"]},
+{id:"nissi",img:"img/nissi.webp",t:"Nissi Video",a:"neg",big:true,one:"Genera el video del showroom de una tienda de ropa a partir de las fotos de sus productos.",prob:"Armar a mano un video con todo el catálogo de la tienda lleva horas cada vez que entra mercadería.",did:["Organiza los productos por categoría y deja elegir qué fotos entran","Quita el fondo de las fotos automáticamente","Muestra el nombre del producto y calcula la duración del video","Genera el video final con un clic"],res:"",tools:["App de escritorio","Procesamiento de imagen","Video"]}
+];
+const O=[
+["Mi agente","La comida te llega a casa sin moverte de la silla: el agente hace la compra del súper en Carrefour, La Anónima o Maxiconsumo, compara precios y, si lo deseás, también paga. Además resuelve tus pendientes y te deja aprobar el resto.","img/agente.webp"],
+["Pantalla en Vivo","Ver y manejar la PC desde el celular con un código QR y un PIN, por Wi-Fi local.","img/pantalla.webp"],
+["Radar de Ofertas","Gestión para agencias de viaje: búsqueda de vuelos, hoteles, paquetes, alertas y clientes.","img/radar.webp"],
+["Editor de enfoque y color","Editor de video en el navegador: desenfoque de fondo con detección de persona por IA y corrección de color.","img/editor.webp"],
+["Conversor de BPM","Cambia el tempo de una canción a otro BPM y la fija a tempo constante, todo en el navegador.","img/bpm.webp"]
+];
+const A={all:"Todos",dep:"Deporte",neg:"Negocios",mus:"Música",com:"Video y comunidad",seg:"Seguridad e industria"};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nn=i=>String(i+1).padStart(2,"0");
+const ini=t=>t.split(/\s+/).filter(w=>/^[A-ZÁÉÍÓÚÑ]/.test(w)).slice(0,2).map(w=>w[0]).join("");
+document.getElementById("rows").innerHTML=P.map((p,i)=>`<a class="row" href="#p-${p.id}" data-id="${p.id}"><span class="rn">${nn(i)}</span><span class="rt">${esc(p.t)}</span><span class="ra">${A[p.a]}</span><span class="ra rs">${esc(p.tools.join(", "))}</span><span class="rg" aria-hidden="true">→</span></a>`).join("");
+const card=(p,i)=>{
+ const body=`<div class="ttl"><span class="n">${nn(i)}</span><h3>${esc(p.t)}</h3></div>
+ <p class="one">${esc(p.one)}</p>${p.todo?'<span class="todo">Falta completar</span>':""}
+ <dl>${p.prob?`<div><dt>Problema</dt><dd>${esc(p.prob)}</dd></div>`:""}
+ ${p.did.length?`<div><dt>Qué hice</dt><dd><ul>${p.did.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></dd></div>`:""}
+ ${p.res?`<div class="res"><dt>Resultado</dt><dd>${esc(p.res)}</dd></div>`:""}</dl>
+ <div class="chips">${p.tools.map(t=>`<span>${esc(t)}</span>`).join("")}</div>${p.url?`<a class="go" href="${esc(p.url)}" target="_blank" rel="noopener">Ver sitio</a>`:""}`;
+ const shot=p.img?`<img class="pic" src="${p.img}" alt="Captura de ${esc(p.t)}" loading="lazy">`:`<div class="shot" aria-hidden="true"><div class="body">${esc(ini(p.t))}</div><small>Captura o GIF</small></div>`;
+ return p.big?`<article class="card big" id="p-${p.id}" data-a="${p.a}"><div style="display:flex;flex-direction:column;gap:12px">${body}</div>${shot}</article>`
+ :`<article class="card" id="p-${p.id}" data-a="${p.a}">${p.img?shot:""}${body}</article>`;
+};
+const cards=document.getElementById("cards");
+cards.innerHTML=P.map(card).join("");
+document.getElementById("others").innerHTML=O.map(b=>`<div class="sub">${b[2]?`<img class="pic" src="${b[2]}" alt="Captura de ${esc(b[0])}" loading="lazy">`:""}<b>${esc(b[0])}</b><span>${esc(b[1])}</span></div>`).join("");
+const F=document.getElementById("filters");
+F.innerHTML=Object.entries(A).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k==="all"}">${v}</button>`).join("");
+const setF=k=>{F.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));cards.querySelectorAll(".card").forEach(c=>c.hidden=!(k==="all"||c.dataset.a===k))};
+F.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setF(b.dataset.k)});
+document.getElementById("rows").addEventListener("click",e=>{const r=e.target.closest(".row");if(!r)return;e.preventDefault();setF("all");const el=document.getElementById("p-"+r.dataset.id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});
+document.getElementById("copy").addEventListener("click",async e=>{try{await navigator.clipboard.writeText("ariasjuan.mk@gmail.com");e.target.textContent="Copiado"}catch(_){e.target.textContent="Copialo a mano"}});
+}
+</script>
+</body>
+</html>
