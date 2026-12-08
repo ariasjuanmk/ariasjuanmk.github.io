@@ -60,11 +60,16 @@ textarea.code{font-family:"IBM Plex Mono",monospace;min-height:280px;white-space
 .btn.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.5;cursor:wait}
 .status{font-size:14px;color:var(--mute)}
+.exs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.exs::before{content:"Ejemplos:";font-weight:600;margin-right:2px}
+.exs button{min-height:36px;border:1px solid var(--line);background:var(--bg);font-size:13.5px;font-weight:600;padding:0 12px;border-radius:999px}
+.exs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .priv{font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
 @media(max-width:900px){.desk{grid-template-columns:1fr}.inp{border-right:0;border-bottom:1px solid var(--line)}textarea.code{min-height:180px}}
 </style>
 <main class="desk">
 <section class="inp" aria-label="Programa a analizar">
+  <div class="exs" id="exs" role="group" aria-label="Ejemplos"></div>
   <div>
     <label for="prog">Programa</label>
     <p class="hint">Exportación de TIA Portal o STEP 7 (AWL/STL, SCL, XML), texto de cualquier marca, o una descripción de las redes.</p>
@@ -81,7 +86,6 @@ textarea.code{font-family:"IBM Plex Mono",monospace;min-height:280px;white-space
   </div>
   <div class="go">
     <button id="run" class="btn">Descifrar programa</button>
-    <button id="ej" class="btn alt">Volver al ejemplo</button>
     <span id="st" class="status" role="status"></span>
   </div>
   <p class="priv">Los programas suelen ser de la empresa: antes de subir uno, sacá nombres de cliente, planta o IPs. La simulación es un modelo para entender la lógica, no reemplaza la prueba en el equipo real. La herramienta propone; el que decide sos vos.</p>
@@ -246,6 +250,7 @@ td code{font-weight:600}
 </section>
 </main>
 
+<script src="ejemplos_extra.js"></script>
 <script>
 {
 const EJEMPLO_PROG = `NETWORK 1
@@ -400,6 +405,7 @@ BEGIN
 END_FUNCTION_BLOCK`;
 
 const EJEMPLO = {
+ id:"bombeo", etiqueta:"Estación de bombeo", origen:"Ejemplo: programa heredado de S7-300 en AWL, sin un solo comentario", programa:EJEMPLO_PROG,
  titulo:"Tanque pulmón con dos bombas alternadas y válvula de llenado",
  resumen:"Mantiene el tanque entre 30 % y 80 %: llena con una válvula, bombea con una de dos bombas que se turnan, y para todo si una bomba marcha 10 s sin caudal. Pulsá MARCHA en la simulación y mirá qué pasa cuando el nivel llega a 30 %.",
  redes:[
@@ -495,6 +501,7 @@ const EJEMPLO = {
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EJEMPLOS = [EJEMPLO, ...(window.EX_EXTRA||[])];
 let A = EJEMPLO, progTexto = EJEMPLO_PROG, chat = [], adjuntos = [], esEjemplo = true;
 
 /* ===== Motor de simulación: expresiones ===== */
@@ -547,9 +554,10 @@ function bloqueos(n, out){
 function tagsDe(src){ const r = new Set(); try { (function w(n){ if(!n) return; if(n.k==="tag") r.add(n.v); w(n.a); w(n.b); })(parse(src)); } catch {} return r; }
 
 /* ===== Estado de la simulación ===== */
-let tmr = {}, tof = {}, fb = {}, forz = {}, pulsados = {}, corriendo = true, ultimo = performance.now(), ciclos = 0, errores = new Set();
+let PH = {cajas:[], emb:0, sal:0, ultimaCaja:-1e9, pos:{}}, tmr = {}, tof = {}, fb = {}, forz = {}, pulsados = {}, corriendo = true, ultimo = performance.now(), ciclos = 0, errores = new Set();
 function inicial(){
   S = {}; tmr = {}; tof = {}; fb = {}; forz = {}; pulsados = {}; ciclos = 0;
+  PH = {cajas:[], emb:0, sal:0, ultimaCaja:-1e9, pos:{}};
   for (const e of A.entradas||[]) S[e.tag] = e.tipo==="pulsador_nc" ? 1 : (e.inicial ?? (e.tipo==="analog" ? (e.min??0) : 0));
 }
 function scan(now, dt){
@@ -570,7 +578,9 @@ function scan(now, dt){
     const e = (A.entradas||[]).find(x=>x.tag===t.tag) || {};
     S[t.tag] = Math.max(e.min ?? -1e9, Math.min(e.max ?? 1e9, (+S[t.tag]||0) + t.porSeg * dt));
   }
+  fisica(now, dt);
   for (const red of A.redes||[]) for (const l of red.logica||[]){
+    if (l.si){ const c = evs(l.si); if (c === null) { errores.add(red.n); continue; } if (!c) continue; }
     const v = evs(l.expr); if (v === null) { errores.add(red.n); continue; }
     const d = l.dest;
     switch ((l.op||"=").toUpperCase()){
@@ -590,8 +600,18 @@ function scan(now, dt){
 
 /* ===== Mímico del tanque ===== */
 function mimico(){
+  const M = A.mimico, t = M?.tipo;
+  if (t === "tanque") return mimicoTanque();
+  if (t === "cinta") return mimicoCinta();
+  if (t === "neumatica") return mimicoNeum();
+  $("#mim").innerHTML = `<p class="status" style="text-align:center;padding:20px">Sin dibujo para este proceso: usá las entradas de la derecha y mirá cómo conducen las redes abajo.</p>`;
+}
+function pintarMimico(){
+  const t = A.mimico?.tipo;
+  if (t === "tanque") pintarTanque(); else if (t === "cinta") pintarCinta(); else if (t === "neumatica") pintarNeum();
+}
+function mimicoTanque(){
   const M = A.mimico;
-  if (!M || M.tipo !== "tanque") { $("#mim").innerHTML = `<p class="status" style="text-align:center;padding:20px">Sin mímico para este proceso: usá las entradas de la derecha y mirá cómo conducen las redes abajo.</p>`; return; }
   const bombas = (M.bombas||[]).slice(0,3);
   $("#mim").innerHTML = `<svg viewBox="0 0 420 290" role="img" aria-label="Mímico del proceso">
    <defs><linearGradient id="liq" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
@@ -610,8 +630,8 @@ function mimico(){
    ${M.alarma?`<g transform="translate(60 180)"><circle r="13" id="alm" fill="var(--line)"/><text y="32" text-anchor="middle" font-size="11.5" fill="var(--mute)" font-family="IBM Plex Mono, monospace">${esc(M.alarma)}</text></g>`:""}
   </svg>`;
 }
-function pintarMimico(){
-  const M = A.mimico; if (!M || M.tipo!=="tanque" || !$("#liqr")) return;
+function pintarTanque(){
+  const M = A.mimico; if (!$("#liqr")) return;
   const p = Math.max(0, Math.min(1, ((+S[M.nivel]||0) - (M.min??0)) / ((M.max??100) - (M.min??0))));
   $("#liqr").setAttribute("y", 210 - 170*p); $("#liqr").setAttribute("height", 170*p);
   $("#nivt").textContent = Math.round(p*100) + " %";
@@ -624,8 +644,102 @@ function pintarMimico(){
   const off = -(performance.now()/40)%18; $("#fin").setAttribute("stroke-dashoffset", off); $("#fout").setAttribute("stroke-dashoffset", off);
 }
 
+/* ===== Física de cinta y cilindros ===== */
+const CAJA = 0.07;
+function moverCil(key, salida, entra, tiempo, dt){
+  const p = PH.pos[key] ?? 0;
+  let obj = p;
+  if (entra !== undefined) { if (S[salida] && !S[entra]) obj = 1; else if (S[entra] && !S[salida]) obj = 0; }
+  else obj = S[salida] ? 1 : 0;
+  const paso = dt / Math.max(0.05, (tiempo||800)/1000);
+  PH.pos[key] = obj > p ? Math.min(obj, p + paso) : Math.max(obj, p - paso);
+  return PH.pos[key];
+}
+const setSensor = (tag, v) => { if (tag && !forz[tag]) S[tag] = v ? 1 : 0; };
+function fisica(now, dt){
+  const M = A.mimico; if (!M) return;
+  if (M.tipo === "cinta"){
+    const on = !!S[M.motor];
+    if (on) for (const c of PH.cajas) c.x += (M.velocidad||0.1) * dt;
+    PH.cajas = PH.cajas.filter(c => { if (c.x > 1) { PH.sal++; return false; } return true; });
+    if (on && now - PH.ultimaCaja > (M.alimentar_ms||3000) && !PH.cajas.some(c => c.x < CAJA*2)) { PH.cajas.push({x:-CAJA}); PH.ultimaCaja = now; }
+    for (const e of M.empujadores||[]){
+      const st = moverCil("emp"+e.tag, e.tag, e.entra, e.tiempo_ms, dt);
+      if (st > 0.5) { const n = PH.cajas.length; PH.cajas = PH.cajas.filter(c => !(c.x <= e.pos && c.x + CAJA >= e.pos - 0.02)); PH.emb += n - PH.cajas.length; }
+      setSensor(e.fin, st >= 0.98); setSensor(e.ini, st <= 0.02);
+    }
+    for (const s of M.sensores||[]) setSensor(s.tag, PH.cajas.some(c => c.x <= s.pos && c.x + CAJA >= s.pos));
+  }
+  if (M.tipo === "neumatica"){
+    (M.cilindros||[]).forEach((c,i) => { const st = moverCil("cil"+i, c.sale, c.entra, c.tiempo_ms, dt); setSensor(c.fin, st >= 0.98); setSensor(c.ini, st <= 0.02); });
+  }
+}
+
+/* ===== Mímico de cinta ===== */
+const X0 = 24, LARGO = 372, xc = f => X0 + f*LARGO;
+function mimicoCinta(){
+  const M = A.mimico;
+  $("#mim").innerHTML = `<svg viewBox="0 0 420 270" role="img" aria-label="Mímico de la cinta transportadora">
+   ${(M.lamparas||[]).map((l,i)=>`<g transform="translate(${30+i*120} 22)"><circle r="9" data-ml="${esc(l.tag)}" fill="var(--line)"/><text x="16" y="4" font-size="12" fill="var(--mute)" font-family="Figtree, sans-serif">${esc(l.txt)}</text></g>`).join("")}
+   ${M.contador?`<text x="400" y="26" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink)" font-family="IBM Plex Mono, monospace" id="cnt"></text>`:""}
+   ${(M.empujadores||[]).map((e,i)=>`<g><rect x="${xc(e.pos)-14}" y="44" width="28" height="30" rx="4" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/><rect id="rod${i}" x="${xc(e.pos)-3}" y="74" width="6" height="0" fill="var(--ink)"/><rect id="pal${i}" x="${xc(e.pos)-18}" y="74" width="36" height="6" rx="2" fill="var(--ink)"/>
+     <text x="${xc(e.pos)+22}" y="60" font-size="11" fill="var(--mute)" font-family="IBM Plex Mono, monospace">${esc(e.tag)}</text>
+     <rect x="${xc(e.pos)-46}" y="196" width="92" height="56" rx="4" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="6 4"/><g id="emb${i}"></g>
+     <text x="${xc(e.pos)}" y="266" text-anchor="middle" font-size="11" fill="var(--mute)" font-family="Figtree, sans-serif">Caja de embalaje</text></g>`).join("")}
+   ${(M.sensores||[]).map(s=>`<g><path d="M${xc(s.pos)} 96V168" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 3" data-sb="${esc(s.tag)}"/><rect x="${xc(s.pos)-6}" y="168" width="12" height="9" rx="2" data-sl="${esc(s.tag)}" fill="var(--line)"/><text x="${xc(s.pos)}" y="190" text-anchor="middle" font-size="11" fill="var(--mute)" font-family="IBM Plex Mono, monospace">${esc(s.txt||s.tag)}</text></g>`).join("")}
+   <rect x="${X0-12}" y="132" width="${LARGO+24}" height="18" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/>
+   <path id="belt" d="M${X0} 132H${X0+LARGO}" stroke="var(--mute)" stroke-width="3" stroke-dasharray="4 8"/>
+   <circle cx="${X0}" cy="141" r="6" fill="var(--ink)"/><circle cx="${X0+LARGO}" cy="141" r="6" fill="var(--ink)"/>
+   <g id="cajas"></g>
+   <g transform="translate(${X0} 166)"><circle r="10" id="mot" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="var(--ink)" font-family="Figtree, sans-serif">M</text><text x="0" y="24" text-anchor="middle" font-size="11" fill="var(--mute)" font-family="IBM Plex Mono, monospace">${esc(M.motor)}</text></g>
+  </svg>`;
+}
+function pintarCinta(){
+  const M = A.mimico; if (!$("#cajas")) return;
+  const on = !!S[M.motor];
+  $("#mot").setAttribute("fill", on ? "var(--ok)" : "var(--bg)");
+  if (on) $("#belt").setAttribute("stroke-dashoffset", -(performance.now()/1000 * (M.velocidad||0.1) * LARGO) % 12);
+  $("#cajas").innerHTML = PH.cajas.map(c => `<rect x="${xc(c.x)}" y="106" width="${CAJA*LARGO}" height="26" rx="3" fill="#c98a4b" stroke="#7a4f22" stroke-width="2"/><path d="M${xc(c.x)+4} 112h${CAJA*LARGO-8}" stroke="#7a4f22" stroke-width="1.5"/>`).join("");
+  (M.empujadores||[]).forEach((e,i) => { const st = PH.pos["emp"+e.tag] || 0; const L = st*62; $("#rod"+i).setAttribute("height", L); $("#pal"+i).setAttribute("y", 74+L);
+    const n = Math.min(PH.emb, 12); $("#emb"+i).innerHTML = Array.from({length:n},(_,k)=>`<rect x="${xc(e.pos)-40+(k%4)*21}" y="${232-Math.floor(k/4)*17}" width="18" height="14" rx="2" fill="#c98a4b" stroke="#7a4f22" stroke-width="1.5"/>`).join("") + (PH.emb>12?`<text x="${xc(e.pos)}" y="210" text-anchor="middle" font-size="11" fill="var(--ink)">${PH.emb}</text>`:""); });
+  for (const s of M.sensores||[]) { const v = !!S[s.tag]; document.querySelector(`[data-sl="${CSS.escape(s.tag)}"]`)?.setAttribute("fill", v ? "var(--amber)" : "var(--line)"); document.querySelector(`[data-sb="${CSS.escape(s.tag)}"]`)?.setAttribute("stroke", v ? "var(--amber)" : "var(--line)"); }
+  for (const l of M.lamparas||[]) document.querySelector(`[data-ml="${CSS.escape(l.tag)}"]`)?.setAttribute("fill", S[l.tag] ? "var(--amber)" : "var(--line)");
+  if ($("#cnt")) $("#cnt").textContent = `${M.contador} = ${Math.round(+S[M.contador]||0)}   Cajas embaladas: ${PH.emb}`;
+}
+
+/* ===== Mímico neumático ===== */
+function mimicoNeum(){
+  const M = A.mimico, C = M.cilindros||[];
+  const H = 70 + C.length*84 + (M.ventosa?40:0);
+  $("#mim").innerHTML = `<svg viewBox="0 0 420 ${H}" role="img" aria-label="Mímico de la estación neumática">
+   ${M.paso?`<text x="20" y="34" font-size="13" fill="var(--mute)" font-family="Figtree, sans-serif">Paso</text><text x="62" y="36" font-size="28" font-weight="800" fill="var(--ink)" font-family="Figtree, sans-serif" id="pasoN"></text><text x="400" y="34" text-anchor="end" font-size="11.5" fill="var(--mute)" font-family="IBM Plex Mono, monospace">${esc(M.paso)}</text>`:""}
+   ${C.map((c,i)=>{ const y = 70 + i*84; return `<g>
+     <text x="20" y="${y-8}" font-size="12.5" font-weight="600" fill="var(--ink)" font-family="Figtree, sans-serif">${esc(c.nombre)}</text>
+     <rect x="20" y="${y}" width="170" height="34" rx="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/>
+     <rect id="pis${i}" x="26" y="${y+4}" width="10" height="26" rx="2" fill="var(--mute)"/>
+     <rect id="vas${i}" x="36" y="${y+13}" width="160" height="8" fill="var(--ink)"/>
+     <rect id="cab${i}" x="190" y="${y+5}" width="10" height="24" rx="2" fill="var(--ink)"/>
+     <circle cx="30" cy="${y+48}" r="6" data-ls="${esc(c.ini)}" fill="var(--line)"/><text x="40" y="${y+52}" font-size="11" fill="var(--mute)" font-family="IBM Plex Mono, monospace">${esc(c.ini)}</text>
+     <circle cx="${190+190}" cy="${y+48}" r="6" data-ls="${esc(c.fin)}" fill="var(--line)"/><text x="${370}" y="${y+52}" text-anchor="end" font-size="11" fill="var(--mute)" font-family="IBM Plex Mono, monospace">${esc(c.fin)}</text>
+     <text x="400" y="${y-8}" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--mute)" font-family="IBM Plex Mono, monospace" data-ev="${esc(c.sale)}">EV ${esc(c.sale)}</text></g>`; }).join("")}
+   ${M.ventosa?`<g transform="translate(20 ${H-28})"><circle r="9" cx="9" id="vent" fill="var(--line)"/><text x="26" y="4" font-size="12" fill="var(--ink)" font-family="Figtree, sans-serif">Ventosa ${esc(M.ventosa)}</text><circle r="7" cx="200" id="vac" fill="var(--line)"/><text x="214" y="4" font-size="12" fill="var(--ink)" font-family="Figtree, sans-serif">Vacío confirmado ${esc(M.vacio||"")}</text></g>`:""}
+  </svg>`;
+}
+function pintarNeum(){
+  const M = A.mimico; if (!M) return;
+  (M.cilindros||[]).forEach((c,i) => { const st = PH.pos["cil"+i] || 0, y = 70 + i*84, dx = st*170;
+    $("#pis"+i)?.setAttribute("x", 26 + st*150); $("#vas"+i)?.setAttribute("x", 36 + st*150); $("#cab"+i)?.setAttribute("x", 190 + dx);
+    $("#vas"+i)?.setAttribute("width", 154 + 20*st);
+    const ev = document.querySelector(`[data-ev="${CSS.escape(c.sale)}"]`); if (ev) ev.setAttribute("fill", S[c.sale] ? "var(--ok)" : "var(--mute)"); });
+  document.querySelectorAll("[data-ls]").forEach(d => d.setAttribute("fill", S[d.dataset.ls] ? "var(--amber)" : "var(--line)"));
+  if ($("#pasoN")) $("#pasoN").textContent = Math.round(+S[M.paso]||0);
+  if ($("#vent")) $("#vent").setAttribute("fill", S[M.ventosa] ? "var(--ok)" : "var(--line)");
+  if ($("#vac")) $("#vac").setAttribute("fill", S[M.vacio] ? "var(--ok)" : "var(--line)");
+}
+
 /* ===== Panel de E/S ===== */
-const esSalida = t => /^(%?Q|A\s?\d|%?QW|PQW)/i.test(t);
+const dirDe = t => ((A.variables||[]).find(x=>x.original===t)||{}).direccion || "";
+const esSalida = t => /^(%?Q|A\s?\d|%?QW|PQW)/i.test(t) || /^%?Q/i.test(dirDe(t));
 function destinos(){ const d = []; for (const r of A.redes||[]) for (const l of r.logica||[]) if (!d.includes(l.dest)) d.push(l.dest); return d; }
 function panelIO(){
   $("#ins").innerHTML = (A.entradas||[]).filter(e=>e.tipo!=="clock").map(e => {
@@ -646,12 +760,12 @@ const soltar = e => { const b = e.target.closest?.("[data-pb]"); if (b){ pulsado
 io.addEventListener("pointerup", soltar); io.addEventListener("pointercancel", soltar);
 io.addEventListener("keydown", e => { const b = e.target.closest("[data-pb]"); if (b && (e.key===" "||e.key==="Enter")){ e.preventDefault(); pulsados[b.dataset.pb] = 1; b.classList.add("on"); } });
 io.addEventListener("keyup", e => { const b = e.target.closest("[data-pb]"); if (b){ pulsados[b.dataset.pb] = 0; b.classList.remove("on"); } });
-io.addEventListener("click", e => { const b = e.target.closest("[data-sw]"); if (b){ const t = b.dataset.sw; S[t] = S[t] ? 0 : 1; if ((A.proceso?.realimentaciones||[]).some(r=>r.tag===t)) { forz[t] = 1; const c = io.querySelector(`[data-fz="${CSS.escape(t)}"]`); if (c) c.checked = true; } } });
+io.addEventListener("click", e => { const b = e.target.closest("[data-sw]"); if (b){ const t = b.dataset.sw; S[t] = S[t] ? 0 : 1; if ((A.proceso?.realimentaciones||[]).some(r=>r.tag===t) || ((A.entradas||[]).find(x=>x.tag===t)||{}).tipo==="sensor") { forz[t] = 1; const c = io.querySelector(`[data-fz="${CSS.escape(t)}"]`); if (c) c.checked = true; } } });
 io.addEventListener("input", e => { const r = e.target.closest("[data-rg]"); if (r){ S[r.dataset.rg] = +r.value; forz[r.dataset.rg] = 1; const c = io.querySelector(`[data-fz="${CSS.escape(r.dataset.rg)}"]`); if (c) c.checked = true; } });
 io.addEventListener("change", e => { const c = e.target.closest("[data-fz]"); if (c) forz[c.dataset.fz] = c.checked ? 1 : 0; });
 
 /* ===== Render de análisis ===== */
-const SYM = {NA:["| |",""],NC:["|/|","nc"],CMP:["CMP","cmp"],FLANCO:["|P|",""],TIMER:["TON","tmr"],PARALELO:["| |",""],BOBINA:["( )",""],SET:["(S)",""],RESET:["(R)","nc"]};
+const SYM = {NA:["| |",""],NC:["|/|","nc"],CMP:["CMP","cmp"],FLANCO:["|P|",""],TIMER:["TON","tmr"],PARALELO:["| |",""],BOBINA:["( )",""],SET:["(S)",""],RESET:["(R)","nc"],MOVE:["MOVE","tmr"]};
 const el = (c, sal) => { const tp = (c.tipo||"NA").toUpperCase(); const [s, k] = SYM[tp] || ["| |",""];
   return `<div class="el${tp==="PARALELO"?" par":""}" data-c="${esc(c.tag)}" data-tp="${tp}" data-s="${sal?1:0}"><span class="sym ${k}">${esc(s)}</span><b>${esc(c.tag)}</b><i title="${esc(c.nombre)}">${esc(c.nombre)}</i></div>`; };
 
@@ -669,7 +783,8 @@ let celdas = [], vals = [], whys = [];
 function render(){
   $("#titulo").textContent = A.titulo || "Programa analizado";
   $("#resumen").textContent = A.resumen || "";
-  $("#tagres").textContent = esEjemplo ? "Ejemplo: programa heredado de S7-300 en AWL, sin un solo comentario" : "Tu programa, analizado y en simulación";
+  $("#tagres").textContent = esEjemplo ? (A.origen || "Ejemplo") : "Tu programa, analizado y en simulación";
+  $("#exs").innerHTML = EJEMPLOS.map((x,i)=>`<button type="button" data-ex="${i}" aria-pressed="${esEjemplo && A===x}">${esc(x.etiqueta)}</button>`).join("");
   $("#tagres").className = "tag" + (esEjemplo ? " demo" : "");
   $("#simhint").textContent = A.pista || "Cambiá las entradas y mirá qué redes conducen. Debajo de cada red se ve qué la está bloqueando.";
   const R = A.redes||[], V = A.variables||[], X = referencias();
@@ -680,7 +795,7 @@ function render(){
     <div class="rung" role="img" aria-label="Red ${esc(r.n)}">${(r.contactos||[]).map(c=>el(c)).join("")}<span class="gap"></span><div class="outs">${(r.salidas||[]).map(c=>el(c,1)).join("")}</div></div>
     <p class="why" data-red="${esc(r.n)}"></p><p>${esc(r.explicacion)}</p></article>`).join("") || "<p>No se identificaron redes.</p>";
   const set = (o,t) => o[t] ? [...o[t]].map(n=>"Red "+n).join(", ") : "—";
-  $("#tVars tbody").innerHTML = V.map(v => `<tr><td><code>${esc(v.original)}</code></td><td><code>${esc(v.nombre)}</code></td><td>${esc(v.comentario)}</td><td>${esc(set(X.lee,v.original))}</td><td>${esc(set(X.esc,v.original))}${X.bob[v.original]?.size>1?' <span class="dbl">doble bobina</span>':""}</td><td class="val" data-v="${esc(v.original)}"></td><td><span class="conf ${esc((v.confianza||"").toLowerCase())}">${esc(v.confianza)}</span></td></tr>`).join("");
+  $("#tVars tbody").innerHTML = V.map(v => `<tr><td><code>${esc(v.original)}</code>${v.direccion?` <span class="status mono">${esc(v.direccion)}</span>`:""}</td><td><code>${esc(v.nombre)}</code></td><td>${esc(v.comentario)}</td><td>${esc(set(X.lee,v.original))}</td><td>${esc(set(X.esc,v.original))}${X.bob[v.original]?.size>1?' <span class="dbl">doble bobina</span>':""}</td><td class="val" data-v="${esc(v.original)}"></td><td><span class="conf ${esc((v.confianza||"").toLowerCase())}">${esc(v.confianza)}</span></td></tr>`).join("");
   $("#p-hall").innerHTML = H.map(h => `<div class="find"><span class="lvl ${esc((h.nivel||"").toLowerCase())}">${esc((h.nivel||"").toUpperCase())}</span><h3>${esc(h.titulo)}</h3><p>${esc(h.descripcion)}</p><p class="fix">${esc(h.sugerencia)}</p></div>`).join("") || "<p>Sin hallazgos.</p>";
   $("#steps").innerHTML = (A.secuencia||[]).map((s,i)=>`<li data-n="${i+1}">${esc(s)}</li>`).join("");
   chat = (A.chat||[]).flatMap(([q,a])=>[{role:"user",content:q},{role:"assistant",content:a}]);
@@ -698,7 +813,7 @@ function pintarVivo(){
   for (const c of celdas){
     if (c.tp==="FLANCO") continue;
     let on;
-    if (c.s) on = c.tp==="RESET" ? false : !!S[c.c];
+    if (c.s) { if (c.tp==="RESET") on = false; else if (c.tp==="MOVE") { if (!/[<>=]/.test(c.c)) continue; const v = evs(c.c); if (v===null) continue; on = !!v; } else on = !!S[c.c]; }
     else { const v = evs(c.c); if (v===null) continue; on = c.tp==="NC" ? !v : !!v; }
     c.n.classList.toggle("on", on);
   }
@@ -710,7 +825,13 @@ function pintarVivo(){
       if (!["=","TON"].includes((l.op||"=").toUpperCase()) || S[l.dest]) continue;
       try { const b = []; bloqueos(parse(l.expr), b); if (b.length) partes.push(`${l.dest} no se activa: ${b.join(" · ")}`); } catch {}
     }
-    const activas = (red.logica||[]).filter(l=>S[l.dest]).map(l=>l.dest);
+    for (const l of red.logica||[]){
+      if (!l.si) continue;
+      try { const ast = parse(l.si); if (ev(ast)) continue; const b = []; bloqueos(ast, b);
+        const tieneCmp = /[<>=]/.test(l.si);
+        if (tieneCmp && b.length && b.every(x=>!/no se cumple/.test(x))) partes.push(`Esperando: ${b.join(" · ")}`); } catch {}
+    }
+    const activas = (red.logica||[]).filter(l=>!l.si && S[l.dest]).map(l=>l.dest);
     w.className = partes.length ? "why" : "why okk";
     w.textContent = partes.length ? partes.join("   |   ") : (activas.length ? `Conduce: ${activas.join(", ")} activo` : "");
   }
@@ -776,12 +897,12 @@ const FORMATO = `Respondé SOLO con un JSON válido, sin texto antes ni después
  "redes":[{"n":1,"titulo":"","explicacion":"qué hace y por qué, en castellano de planta",
    "contactos":[{"tag":"","nombre":"significado corto","tipo":"NA|NC|CMP|FLANCO|TIMER|PARALELO"}],
    "salidas":[{"tag":"","nombre":"","tipo":"BOBINA|SET|RESET|TIMER"}],
-   "logica":[{"dest":"","op":"=|S|R|TON|TOF|P|N|MOVE","expr":"","ms":0,"mem":""}]}],
- "entradas":[{"tag":"","nombre":"","tipo":"pulsador|pulsador_nc|selector|analog|clock","min":0,"max":27648,"inicial":0,"hz":1}],
+   "logica":[{"dest":"","op":"=|S|R|TON|TOF|P|N|MOVE","expr":"","ms":0,"mem":"","si":""}]}],
+ "entradas":[{"tag":"","nombre":"","tipo":"pulsador|pulsador_nc|selector|sensor|analog|clock","min":0,"max":27648,"inicial":0,"hz":1}],
  "proceso":{"tasas":[{"tag":"entrada analógica","cuando":"expr","porSeg":0}],"realimentaciones":[{"tag":"entrada digital","expr":"expr","retardo_ms":0}]},
  "mimico":null,
  "pista":"una frase: qué probar primero en la simulación",
- "variables":[{"original":"","nombre":"NOMBRE_SUGERIDO","tipo":"Bool|Int|Real|Timer","comentario":"","confianza":"alta|media|baja"}],
+ "variables":[{"original":"","direccion":"%I0.0 si se conoce","nombre":"NOMBRE_SUGERIDO","tipo":"Bool|Int|Real|Timer","comentario":"","confianza":"alta|media|baja"}],
  "secuencia":["paso del funcionamiento normal"],
  "hallazgos":[{"nivel":"alto|medio|bajo","titulo":"","descripcion":"riesgo o error concreto","sugerencia":"cómo corregirlo"}],
  "preguntas":["3 preguntas útiles que un técnico le haría a este programa"]}
@@ -792,10 +913,15 @@ Reglas para la simulación (MUY IMPORTANTE, se ejecuta tal cual):
 - "expr" usa solo: tags, números, AND, OR, XOR, NOT, paréntesis, < > <= >= == <>, + - * /.
 - Temporizadores: op "TON" o "TOF" con "ms"; dest es el temporizador (T5) y al leer T5 vale su salida Q.
 - Flancos: op "P" (subida) o "N" (bajada), "mem" es la marca de flanco.
+- "si" es la condición de habilitación (EN / IF / salto JCN): la operación solo se ejecuta si se cumple. Ej. contador sin flanco: {"dest":"MW10","op":"MOVE","expr":"MW10 + 1","si":"I0.2"}. Secuencias por pasos: {"dest":"Paso","op":"MOVE","expr":"2","si":"Paso == 1 AND A_adelante"}.
+- En salidas tipo MOVE de una secuencia, "tag" puede ser "Paso = 2" para que se ilumine cuando la secuencia está en ese paso.
 - En contactos tipo CMP, "tag" es la comparación con la misma sintaxis (ej. "PIW256 < 8294").
 - "entradas": toda señal que se lee y no se escribe: pulsadores, selectores, analógicas (con min/max) y marcas de ciclo (clock con hz).
 - "proceso": modelo físico simple y plausible para que la simulación se mueva (llenado/vaciado de analógicas, confirmaciones de marcha con retardo). Si no aplica, dejalo vacío.
-- "mimico": si el proceso es un tanque con nivel analógico, usá {"tipo":"tanque","nivel":"tag","min":0,"max":27648,"entrada":"tag de válvula/bomba de llenado","bombas":["tags de salida"],"alarma":"tag","marcas":[{"tag":"","txt":"30 %","pct":30}]}; si no, null.`;
+- Sensores que dependen de la máquina (fotocélulas, finales de carrera) van con tipo "sensor": el dibujo los maneja solos.
+- "mimico" para CINTAS: {"tipo":"cinta","motor":"tag","velocidad":0.12,"alimentar_ms":3000,"sensores":[{"tag":"","pos":0.2,"txt":""}],"empujadores":[{"tag":"salida del cilindro","pos":0.7,"fin":"final adelante","ini":"final atrás","tiempo_ms":700}],"lamparas":[{"tag":"","txt":""}],"contador":"tag o null"} (pos de 0 a 1 a lo largo de la cinta).
+- "mimico" para ESTACIONES NEUMÁTICAS o secuencias con cilindros: {"tipo":"neumatica","paso":"tag del paso o null","ventosa":"tag o null","vacio":"tag o null","cilindros":[{"nombre":"","sale":"salida","entra":"salida de retroceso si es biestable, si no omitir","ini":"final atrás","fin":"final adelante","tiempo_ms":900}]}.
+- "mimico" para TANQUES con nivel analógico: usá {"tipo":"tanque","nivel":"tag","min":0,"max":27648,"entrada":"tag de válvula/bomba de llenado","bombas":["tags de salida"],"alarma":"tag","marcas":[{"tag":"","txt":"30 %","pct":30}]}; si no, null.`;
 
 function contextoPrograma(){
   const textos = adjuntos.filter(a=>a.texto).map(a=>`--- Archivo ${a.nombre} ---\n${a.texto}`).join("\n\n");
@@ -807,7 +933,7 @@ const sacarJSON = s => { const i = s.indexOf("{"), j = s.lastIndexOf("}"); retur
 $("#run").addEventListener("click", async () => {
   const imgs = adjuntos.filter(a=>a.img).map(a=>a.img);
   if (!$("#prog").value.trim() && !adjuntos.length) { $("#st").textContent = "Pegá un programa o subí archivos primero."; return; }
-  if (esEjemplo && $("#prog").value.trim() === EJEMPLO_PROG.trim() && !adjuntos.length) { $("#st").textContent = "Ese es el ejemplo: pegá tu programa o subí fotos."; return; }
+  if (EJEMPLOS.some(x=>x.programa.trim()===$("#prog").value.trim()) && !adjuntos.length) { $("#st").textContent = "Ese es el ejemplo: pegá tu programa o subí fotos."; return; }
   const sample = await getSample();
   if (!sample) { $("#st").textContent = "En esta demo pública el análisis con IA está desactivado. Explorá el ejemplo: simulación, hallazgos, versión corregida y documento."; return; }
   const btn = $("#run"); btn.disabled = true; $("#st").textContent = "Leyendo el programa…";
@@ -828,7 +954,7 @@ $("#run").addEventListener("click", async () => {
   } finally { btn.disabled = false; }
 });
 
-$("#ej").addEventListener("click", () => { A = EJEMPLO; esEjemplo = true; $("#prog").value = EJEMPLO_PROG; progTexto = EJEMPLO_PROG; adjuntos = []; pintarAdj(); render(); $("#st").textContent = ""; });
+$("#exs").addEventListener("click", e => { const b = e.target.closest("[data-ex]"); if (!b) return; A = EJEMPLOS[+b.dataset.ex]; esEjemplo = true; $("#prog").value = A.programa; progTexto = A.programa; adjuntos = []; pintarAdj(); render(); $("#st").textContent = ""; });
 
 $("#genfix").addEventListener("click", async e => {
   const b = e.currentTarget, sample = await getSample();
@@ -842,10 +968,12 @@ $("#genfix").addEventListener("click", async e => {
   finally { b.disabled = false; }
 });
 
+const DEMO_QA = {"¿Qué tiene que pasar para que arranque la bomba 2?": "Cuatro condiciones a la vez (red 4):\n• Sistema en automático (M10.0 = 1).\n• Nivel por encima de 30 % (M12.0 = 0).\n• Térmico de la bomba 2 sano (I0.5 = 1).\n• Selección en bomba 2 (M20.1 = 1).\n\nLa selección cambia sola en cada flanco de nivel bajo (red 5), así que la bomba 2 arranca en el ciclo siguiente a una parada de la bomba 1.", "¿Por qué podría quedar todo parado sin alarma?": "Por el térmico de la bomba seleccionada. Si salta, no arranca ninguna bomba, porque la selección no cambia a la otra, y ninguna salida avisa del problema. El tanque puede llenarse sin que nadie se entere.\n\nAdemás, una falla de marcha en seco en una bomba para todo el sistema aunque la otra esté sana.\n\nCorrección: alarmar el térmico y pasar la selección a la bomba disponible (ver Hallazgos y Versión corregida).", "¿Cómo le agrego histéresis al nivel bajo en Ladder?": "Reemplazá la comparación directa por un set/reset:\n• Una red que SETEA M12.0 (nivel bajo) cuando el nivel baja de 30 %.\n• Otra red que lo RESETEA recién cuando el nivel supera 40 %.\n\nAsí la bomba para en 30 % y no vuelve a arrancar hasta 40 %, y deja de arrancar y parar en cada oscilación. Hacé lo mismo en 80 % para la válvula de llenado.\n\nEn la pestaña Versión corregida está implementado en SCL."};
 async function preguntar(q){
   q = q.trim(); if (!q) return;
   const sample = await getSample();
   chat.push({role:"user",content:q}); pintarChat(); $("#q").value = "";
+  if (!sample && DEMO_QA[q]) { chat.push({role:"assistant",content:DEMO_QA[q]}); pintarChat(); return; }
   if (!sample) { chat.push({role:"assistant",content:"En esta demo pública el análisis con IA está desactivado. Explorá el ejemplo: simulación, hallazgos, versión corregida y documento."}); pintarChat(); return; }
   const vivo = Object.entries(S).filter(([k])=>!k.endsWith("_mem")).map(([k,v])=>`${k}=${Number.isInteger(+v)?v:(+v).toFixed(1)}`).join(", ");
   const base = `Sos un ingeniero de automatización experto. Respondé sobre este programa de PLC en castellano rioplatense técnico, breve y concreto, citando redes y direcciones. Si no se puede saber desde el programa, decilo.\n\n${progTexto}\n\nANÁLISIS:\n${JSON.stringify({resumen:A.resumen,redes:A.redes,variables:A.variables})}\n\nESTADO ACTUAL DE LA SIMULACIÓN: ${vivo}`;
