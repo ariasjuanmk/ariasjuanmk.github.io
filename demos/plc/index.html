@@ -809,7 +809,7 @@ $("#run").addEventListener("click", async () => {
   if (!$("#prog").value.trim() && !adjuntos.length) { $("#st").textContent = "Pegá un programa o subí archivos primero."; return; }
   if (esEjemplo && $("#prog").value.trim() === EJEMPLO_PROG.trim() && !adjuntos.length) { $("#st").textContent = "Ese es el ejemplo: pegá tu programa o subí fotos."; return; }
   const sample = await getSample();
-  if (!sample) { $("#st").textContent = "El análisis con IA no está disponible en esta vista. Abrí la página en claude.ai."; return; }
+  if (!sample) { $("#st").textContent = "En esta demo pública el análisis con IA está desactivado. Explorá el ejemplo: simulación, hallazgos, versión corregida y documento."; return; }
   const btn = $("#run"); btn.disabled = true; $("#st").textContent = "Leyendo el programa…";
   try {
     let usar = imgs;
@@ -832,7 +832,7 @@ $("#ej").addEventListener("click", () => { A = EJEMPLO; esEjemplo = true; $("#pr
 
 $("#genfix").addEventListener("click", async e => {
   const b = e.currentTarget, sample = await getSample();
-  if (!sample) { $("#fixcode").textContent = "La IA no está disponible en esta vista. Abrí la página en claude.ai."; return; }
+  if (!sample) { $("#fixcode").textContent = "En esta demo pública el análisis con IA está desactivado. Explorá el ejemplo: simulación, hallazgos, versión corregida y documento."; return; }
   b.disabled = true; $("#fixcode").textContent = "Reescribiendo…";
   try {
     const r = await sample(`Sos un ingeniero de automatización experto en TIA Portal. Reescribí este programa de PLC como un FUNCTION_BLOCK en SCL importable en TIA Portal (fuente externa), con nombres simbólicos sugeridos, comentarios en castellano en cada sección y CORRIGIENDO estos hallazgos: ${JSON.stringify(A.hallazgos)}. Marcá con "// CORREGIDO:" cada cambio y con "// PENDIENTE:" lo que requiera hardware o decisión del técnico. Encabezado con el aviso de que es un borrador a compilar y probar. Devolvé SOLO el código.\n\nVariables sugeridas: ${JSON.stringify(A.variables)}\n\n${progTexto}`,
@@ -846,7 +846,7 @@ async function preguntar(q){
   q = q.trim(); if (!q) return;
   const sample = await getSample();
   chat.push({role:"user",content:q}); pintarChat(); $("#q").value = "";
-  if (!sample) { chat.push({role:"assistant",content:"La IA no está disponible en esta vista. Abrí la página en claude.ai."}); pintarChat(); return; }
+  if (!sample) { chat.push({role:"assistant",content:"En esta demo pública el análisis con IA está desactivado. Explorá el ejemplo: simulación, hallazgos, versión corregida y documento."}); pintarChat(); return; }
   const vivo = Object.entries(S).filter(([k])=>!k.endsWith("_mem")).map(([k,v])=>`${k}=${Number.isInteger(+v)?v:(+v).toFixed(1)}`).join(", ");
   const base = `Sos un ingeniero de automatización experto. Respondé sobre este programa de PLC en castellano rioplatense técnico, breve y concreto, citando redes y direcciones. Si no se puede saber desde el programa, decilo.\n\n${progTexto}\n\nANÁLISIS:\n${JSON.stringify({resumen:A.resumen,redes:A.redes,variables:A.variables})}\n\nESTADO ACTUAL DE LA SIMULACIÓN: ${vivo}`;
   const msgs = chat.map((m,i)=> i===0 ? {role:"user",content:base+"\n\nPregunta: "+m.content} : m);
