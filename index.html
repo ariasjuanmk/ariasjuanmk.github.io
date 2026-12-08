@@ -47,9 +47,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end;padding-top:clamp(36px,6vw,88px)}
 .hero h1{font-size:clamp(48px,8vw,104px)}
 .hero h1::after{content:"";display:block;width:96px;height:8px;background:var(--yel);margin-top:20px}
-.hero p{margin:0;font-size:18px;max-width:42ch;color:var(--muted)}
-.hero p b{color:var(--ink);font-weight:600}
-@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:32px}.who{flex-direction:row;align-items:center;gap:20px}.me{width:96px;flex:none;box-shadow:6px 6px 0 var(--yel)}.hero h1{font-size:clamp(36px,10.5vw,48px)}.hero h1::after{width:72px;height:6px;margin-top:16px}.hero p{font-size:19px;max-width:none}.hero p b{display:block;font-size:22px;margin-bottom:4px}}
+.pitch{align-self:center;display:flex;flex-direction:column;gap:16px;max-width:46ch}
+.pitch p{margin:0;font-size:18px;color:var(--muted)}
+.pitch .role{font-family:var(--display);font-size:clamp(24px,2.2vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--ink)}
+.facts{list-style:none;margin:0;padding:16px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 24px;font-size:15px;color:var(--muted)}
+.facts b{font-family:var(--display);font-size:24px;color:var(--red);margin-right:4px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.cta2{font-weight:600;text-decoration:underline;text-decoration-color:var(--yel);text-decoration-thickness:3px;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:32px}.who{flex-direction:row;align-items:center;gap:20px}.me{width:96px;flex:none;box-shadow:6px 6px 0 var(--yel)}.hero h1{font-size:clamp(36px,10.5vw,48px)}.hero h1::after{width:72px;height:6px;margin-top:16px}.pitch{max-width:none}}
 </style>
 <header class="band" style="padding-bottom:0">
  <div class="in">
@@ -59,7 +64,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
   <div class="hero">
    <div class="who"><img class="me" src="img/foto.webp" alt="Juan Simón Arias" width="160" height="160"><h1>Juan Simón Arias</h1></div>
-   <p><b>Desarrollo de software e IA.</b> Creo herramientas para negocios, proyectos, música, deporte y seguridad.</p>
+   <div class="pitch">
+    <p class="role">Desarrollo de software e IA.</p>
+    <p>Creo herramientas para negocios, proyectos, música, deporte y seguridad: apps de escritorio, sitios web y agentes de IA, de la idea al programa funcionando.</p>
+    <ul class="facts"><li><b>10</b> proyectos</li><li><b>5</b> demos para probar</li><li><b>2</b> sitios en línea</li></ul>
+    <div class="cta"><a class="go" href="#proyectos">Ver proyectos</a><a class="cta2" href="#contacto">Contactarme</a></div>
+   </div>
   </div>
  </div>
 </header>
