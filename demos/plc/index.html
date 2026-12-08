@@ -250,7 +250,362 @@ td code{font-weight:600}
 </section>
 </main>
 
-<script src="ejemplos_extra.js"></script>
+<script>
+window.EX_EXTRA = [
+{
+ id:"cinta", etiqueta:"Cinta de empaque",
+ origen:"Ejemplo: cinta de empaque, S7-300 en AWL, sin comentarios",
+ programa:`NETWORK 1
+      A(
+      O     I      0.0
+      O     M      0.0
+      )
+      A     I      0.1
+      =     M      0.0
+
+NETWORK 2
+      A     M      0.0
+      AN    Q      0.1
+      AN    M      1.0
+      =     Q      0.0
+
+NETWORK 3
+      A     I      0.2
+      JCN   m001
+      L     MW    10
+      L     1
+      +I
+      T     MW    10
+m001: NOP   0
+
+NETWORK 4
+      L     MW    10
+      L     6
+      >=I
+      =     M      1.0
+
+NETWORK 5
+      A     M      1.0
+      =     Q      0.2
+
+NETWORK 6
+      A     I      0.3
+      A     M      0.0
+      S     Q      0.1
+      A     I      0.4
+      R     Q      0.1
+
+NETWORK 7
+      A     I      0.6
+      JCN   m002
+      L     0
+      T     MW    10
+m002: NOP   0`,
+ titulo:"Cinta de empaque: cuenta cajas, las empuja a la caja de embalaje y para al completar el lote",
+ resumen:"La cinta lleva cajas hasta un empujador que las manda a la caja de embalaje. Una fotocélula de entrada cuenta las cajas y al llegar a 6 se para la línea y se prende la lámpara de lote completo. Pulsá MARCHA y mirá el contador.",
+ redes:[
+  {n:1,titulo:"Marcha de la línea",explicacion:"Autoenclavamiento clásico: marcha enciende M0.0, que se sostiene hasta que se pulsa la parada (NC).",
+   contactos:[{tag:"I0.0",nombre:"Marcha",tipo:"NA"},{tag:"M0.0",nombre:"Autoenclavamiento",tipo:"PARALELO"},{tag:"I0.1",nombre:"Parada (NC)",tipo:"NA"}],
+   salidas:[{tag:"M0.0",nombre:"Línea en marcha",tipo:"BOBINA"}],
+   logica:[{dest:"M0.0",op:"=",expr:"(I0.0 OR M0.0) AND I0.1"}]},
+  {n:2,titulo:"Motor de la cinta",explicacion:"La cinta gira con la línea en marcha, mientras el empujador no esté actuando y el lote no esté completo.",
+   contactos:[{tag:"M0.0",nombre:"Línea en marcha",tipo:"NA"},{tag:"Q0.1",nombre:"Empujador",tipo:"NC"},{tag:"M1.0",nombre:"Lote completo",tipo:"NC"}],
+   salidas:[{tag:"Q0.0",nombre:"Motor cinta",tipo:"BOBINA"}],
+   logica:[{dest:"Q0.0",op:"=",expr:"M0.0 AND NOT Q0.1 AND NOT M1.0"}]},
+  {n:3,titulo:"Conteo de cajas",explicacion:"Mientras la fotocélula de entrada ve una caja, suma 1 a MW10. Ojo: no usa flanco, así que suma en cada ciclo de scan.",
+   contactos:[{tag:"I0.2",nombre:"Fotocélula entrada",tipo:"NA"}],
+   salidas:[{tag:"MW10",nombre:"MW10 := MW10 + 1",tipo:"MOVE"}],
+   logica:[{dest:"MW10",op:"MOVE",expr:"MW10 + 1",si:"I0.2"}]},
+  {n:4,titulo:"Lote completo",explicacion:"Con 6 o más cajas contadas se activa M1.0.",
+   contactos:[{tag:"MW10 >= 6",nombre:"6 cajas",tipo:"CMP"}],
+   salidas:[{tag:"M1.0",nombre:"Lote completo",tipo:"BOBINA"}],
+   logica:[{dest:"M1.0",op:"=",expr:"MW10 >= 6"}]},
+  {n:5,titulo:"Lámpara de lote completo",explicacion:"Señaliza el lote completo al operador.",
+   contactos:[{tag:"M1.0",nombre:"Lote completo",tipo:"NA"}],
+   salidas:[{tag:"Q0.2",nombre:"Lámpara lote",tipo:"BOBINA"}],
+   logica:[{dest:"Q0.2",op:"=",expr:"M1.0"}]},
+  {n:6,titulo:"Empujador",explicacion:"Cuando una caja llega a la fotocélula del empujador, se setea la electroválvula Q0.1. Se resetea cuando el cilindro llega adelante (I0.4).",
+   contactos:[{tag:"I0.3",nombre:"Fotocélula empujador",tipo:"NA"},{tag:"M0.0",nombre:"Línea en marcha",tipo:"NA"}],
+   salidas:[{tag:"Q0.1",nombre:"Empujador",tipo:"SET"},{tag:"Q0.1",nombre:"Reset con I0.4",tipo:"RESET"}],
+   logica:[{dest:"Q0.1",op:"S",expr:"I0.3 AND M0.0"},{dest:"Q0.1",op:"R",expr:"I0.4"}]},
+  {n:7,titulo:"Reinicio del lote",explicacion:"El pulsador de lote retirado pone el contador en cero y la línea vuelve a arrancar.",
+   contactos:[{tag:"I0.6",nombre:"Lote retirado",tipo:"NA"}],
+   salidas:[{tag:"MW10",nombre:"MW10 := 0",tipo:"MOVE"}],
+   logica:[{dest:"MW10",op:"MOVE",expr:"0",si:"I0.6"}]}
+ ],
+ entradas:[
+  {tag:"I0.0",nombre:"Pulsador marcha",tipo:"pulsador"},
+  {tag:"I0.1",nombre:"Pulsador parada (NC)",tipo:"pulsador_nc"},
+  {tag:"I0.6",nombre:"Pulsador lote retirado",tipo:"pulsador"},
+  {tag:"I0.2",nombre:"Fotocélula entrada",tipo:"sensor"},
+  {tag:"I0.3",nombre:"Fotocélula empujador",tipo:"sensor"},
+  {tag:"I0.4",nombre:"Empujador adelante",tipo:"sensor"},
+  {tag:"I0.5",nombre:"Empujador atrás",tipo:"sensor",inicial:1}
+ ],
+ proceso:{tasas:[],realimentaciones:[]},
+ mimico:{tipo:"cinta",motor:"Q0.0",velocidad:0.12,alimentar_ms:3000,
+  sensores:[{tag:"I0.2",pos:0.22,txt:"I0.2"},{tag:"I0.3",pos:0.72,txt:"I0.3"}],
+  empujadores:[{tag:"Q0.1",pos:0.72,fin:"I0.4",ini:"I0.5",tiempo_ms:700}],
+  lamparas:[{tag:"Q0.2",txt:"Lote completo"}],contador:"MW10"},
+ pista:"Pulsá MARCHA y mirá el contador MW10: con dos o tres cajas ya llega a 6 y para la línea, porque suma una vez por ciclo de scan mientras la caja tapa la fotocélula. Después pulsá «Lote retirado» y forzá I0.4 (empujador adelante) en 0: la cinta queda clavada sin ninguna alarma.",
+ variables:[
+  {original:"I0.0",nombre:"PB_MARCHA",tipo:"Bool",comentario:"Pulsador de marcha",confianza:"alta"},
+  {original:"I0.1",nombre:"PB_PARADA",tipo:"Bool",comentario:"Pulsador de parada, contacto NC",confianza:"alta"},
+  {original:"I0.2",nombre:"FC_ENTRADA",tipo:"Bool",comentario:"Fotocélula de entrada, cuenta cajas",confianza:"alta"},
+  {original:"I0.3",nombre:"FC_EMPUJADOR",tipo:"Bool",comentario:"Fotocélula frente al empujador",confianza:"alta"},
+  {original:"I0.4",nombre:"EMP_ADELANTE",tipo:"Bool",comentario:"Final de carrera empujador adelante",confianza:"alta"},
+  {original:"I0.5",nombre:"EMP_ATRAS",tipo:"Bool",comentario:"Final de carrera empujador atrás (no se usa)",confianza:"media"},
+  {original:"I0.6",nombre:"PB_LOTE_RETIRADO",tipo:"Bool",comentario:"Pulsador de lote retirado",confianza:"media"},
+  {original:"Q0.0",nombre:"MOTOR_CINTA",tipo:"Bool",comentario:"Contactor del motor de la cinta",confianza:"alta"},
+  {original:"Q0.1",nombre:"EV_EMPUJADOR",tipo:"Bool",comentario:"Electroválvula del empujador (monoestable)",confianza:"alta"},
+  {original:"Q0.2",nombre:"LAMP_LOTE",tipo:"Bool",comentario:"Lámpara de lote completo",confianza:"alta"},
+  {original:"M0.0",nombre:"LINEA_MARCHA",tipo:"Bool",comentario:"Línea en marcha (enclavada)",confianza:"alta"},
+  {original:"M1.0",nombre:"LOTE_COMPLETO",tipo:"Bool",comentario:"Lote de 6 cajas completo",confianza:"alta"},
+  {original:"MW10",nombre:"CONT_CAJAS",tipo:"Int",comentario:"Contador de cajas del lote",confianza:"alta"}
+ ],
+ secuencia:[
+  "El operador pulsa marcha y la línea queda enclavada; la cinta arranca.",
+  "Cada caja pasa por la fotocélula de entrada y se cuenta.",
+  "Al llegar al empujador la cinta se detiene, el cilindro empuja la caja a la caja de embalaje y vuelve.",
+  "Con 6 cajas contadas, la cinta se para y se prende la lámpara de lote completo.",
+  "El operador retira el lote, pulsa «lote retirado» y el ciclo vuelve a empezar."
+ ],
+ hallazgos:[
+  {nivel:"alto",titulo:"El contador cuenta de más",descripcion:"La red 3 suma 1 en cada ciclo de scan mientras la fotocélula ve la caja, no una vez por caja. En la simulación suma 2 o 3 por caja; en el PLC real, con ciclos de pocos milisegundos, cuenta cientos y el lote se completa con la primera caja.",sugerencia:"Contar con flanco positivo (FP) de I0.2 o usar un contador CU / CTU, que cuenta por flanco."},
+  {nivel:"alto",titulo:"Empujador sin supervisión de tiempo",descripcion:"Si el cilindro no llega adelante (falta aire, final de carrera roto), Q0.1 nunca se resetea: la cinta queda parada para siempre y no se enciende ninguna alarma.",sugerencia:"Temporizador de 2 s desde que se activa Q0.1; si no llega I0.4, alarma y retroceso del cilindro."},
+  {nivel:"medio",titulo:"La cinta arranca con el empujador volviendo",descripcion:"El final de carrera de empujador atrás (I0.5) no se usa en ningún lado. La cinta arranca apenas el cilindro llega adelante, mientras todavía está volviendo: la caja siguiente puede chocar con la paleta.",sugerencia:"Agregar I0.5 en serie en la red 2: la cinta arranca solo con el empujador atrás."}
+ ],
+ preguntas:["¿Por qué se completa el lote antes de tiempo?","¿Qué pasa si se corta el aire con el empujador afuera?","¿Cómo cuento con flanco en Ladder?"],
+ chat:[["¿Por qué se completa el lote antes de tiempo?","Porque la red 3 suma sin flanco: mientras I0.2 está en 1, en cada ciclo de scan ejecuta MW10 := MW10 + 1. Una caja tapa la fotocélula durante cientos de milisegundos y el PLC hace un ciclo cada pocos milisegundos, así que una sola caja suma decenas o cientos.\n\nSe arregla poniendo un flanco positivo (FP con una marca auxiliar) antes de la suma, o usando un contador CU, que ya cuenta solo en el flanco."]],
+ corregido:`// ===================================================================
+// FB_CintaEmpaque - Versión corregida y documentada (BORRADOR)
+// Origen: programa heredado S7-300 (AWL), redes 1 a 7.
+// Correcciones: conteo por flanco, supervisión del empujador,
+// cinta solo con empujador atrás. Compilar y probar antes de usar.
+// ===================================================================
+FUNCTION_BLOCK "FB_CintaEmpaque"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR
+      tEmpujador : TON_TIME;    // Supervisión de carrera del empujador
+      memEntrada : Bool;        // Memoria de flanco de la fotocélula
+      cajaContada : Bool;       // Pulso de una caja nueva
+   END_VAR
+
+BEGIN
+   // --- Marcha / parada de la línea ---
+   "LINEA_MARCHA" := ("PB_MARCHA" OR "LINEA_MARCHA") AND "PB_PARADA"
+                     AND NOT "FALLA_EMPUJADOR";
+
+   // --- CORREGIDO: conteo por flanco positivo, una vez por caja ---
+   #cajaContada := "FC_ENTRADA" AND NOT #memEntrada;
+   #memEntrada := "FC_ENTRADA";
+   IF #cajaContada AND "LINEA_MARCHA" THEN
+      "CONT_CAJAS" := "CONT_CAJAS" + 1;
+   END_IF;
+
+   "LOTE_COMPLETO" := "CONT_CAJAS" >= 6;
+   "LAMP_LOTE" := "LOTE_COMPLETO";
+
+   IF "PB_LOTE_RETIRADO" THEN
+      "CONT_CAJAS" := 0;
+   END_IF;
+
+   // --- Empujador ---
+   IF "FC_EMPUJADOR" AND "LINEA_MARCHA" AND "EMP_ATRAS" THEN
+      "EV_EMPUJADOR" := TRUE;
+   END_IF;
+   IF "EMP_ADELANTE" THEN
+      "EV_EMPUJADOR" := FALSE;
+   END_IF;
+
+   // CORREGIDO: si en 2 s no llega adelante, falla y retrocede.
+   #tEmpujador(IN := "EV_EMPUJADOR", PT := T#2S);
+   IF #tEmpujador.Q THEN
+      "FALLA_EMPUJADOR" := TRUE;
+      "EV_EMPUJADOR" := FALSE;
+   END_IF;
+   // PENDIENTE: definir el pulsador de rearme de la falla.
+
+   // --- Motor de la cinta ---
+   // CORREGIDO: solo arranca con el empujador atrás (I0.5).
+   "MOTOR_CINTA" := "LINEA_MARCHA" AND NOT "EV_EMPUJADOR"
+                    AND "EMP_ATRAS" AND NOT "LOTE_COMPLETO";
+END_FUNCTION_BLOCK`
+},
+{
+ id:"neumatica", etiqueta:"Estación neumática",
+ origen:"Ejemplo: pick and place en SCL de S7-1200, con los nombres por defecto de TIA",
+ programa:`// FC1 - sin comentarios en el original
+IF "Tag_1" AND "Tag_10" = 0 AND "Tag_3" AND "Tag_5" THEN
+    "Tag_10" := 1;
+END_IF;
+IF "Tag_10" = 1 AND "Tag_4" THEN
+    "Tag_10" := 2;
+END_IF;
+IF "Tag_10" = 2 AND "Tag_6" THEN
+    "Tag_10" := 3;
+END_IF;
+IF "Tag_10" = 3 AND "Tag_11" THEN
+    "Tag_10" := 4;
+END_IF;
+IF "Tag_10" = 4 AND "Tag_5" THEN
+    "Tag_10" := 5;
+END_IF;
+IF "Tag_10" = 5 AND "Tag_3" THEN
+    "Tag_10" := 0;
+END_IF;
+
+"Tag_7" := "Tag_10" >= 1 AND "Tag_10" <= 4;
+"Tag_8" := "Tag_10" = 2 OR "Tag_10" = 3;
+"Tag_9" := "Tag_10" >= 3;`,
+ titulo:"Pick and place neumático: toma una pieza con ventosa y la deja en la posición de reposo",
+ resumen:"Secuencia por pasos en MW (Tag_10): el cilindro A va adelante, el B baja, la ventosa agarra la pieza, B sube y A vuelve. Todas las variables tienen el nombre por defecto de TIA (Tag_1, Tag_2…). Pulsá MARCHA y seguí el paso.",
+ redes:[
+  {n:1,titulo:"Paso 0 → 1: inicio de ciclo",explicacion:"Con marcha, en reposo (paso 0) y los dos cilindros atrás/arriba, arranca el ciclo.",
+   contactos:[{tag:"Tag_10 = 0",nombre:"Paso 0",tipo:"CMP"},{tag:"Tag_1",nombre:"Marcha",tipo:"NA"},{tag:"Tag_3",nombre:"A atrás",tipo:"NA"},{tag:"Tag_5",nombre:"B arriba",tipo:"NA"}],
+   salidas:[{tag:"Tag_10 = 1",nombre:"Paso := 1",tipo:"MOVE"}],
+   logica:[{dest:"Tag_10",op:"MOVE",expr:"1",si:"Tag_10 == 0 AND Tag_1 AND Tag_3 AND Tag_5"}]},
+  {n:2,titulo:"Paso 1 → 2: A llegó adelante",explicacion:"El cilindro A sale; cuando toca su final de carrera adelante, pasa al paso 2.",
+   contactos:[{tag:"Tag_10 = 1",nombre:"Paso 1",tipo:"CMP"},{tag:"Tag_4",nombre:"A adelante",tipo:"NA"}],
+   salidas:[{tag:"Tag_10 = 2",nombre:"Paso := 2",tipo:"MOVE"}],
+   logica:[{dest:"Tag_10",op:"MOVE",expr:"2",si:"Tag_10 == 1 AND Tag_4"}]},
+  {n:3,titulo:"Paso 2 → 3: B llegó abajo",explicacion:"El cilindro B baja sobre la pieza; con B abajo pasa al paso 3.",
+   contactos:[{tag:"Tag_10 = 2",nombre:"Paso 2",tipo:"CMP"},{tag:"Tag_6",nombre:"B abajo",tipo:"NA"}],
+   salidas:[{tag:"Tag_10 = 3",nombre:"Paso := 3",tipo:"MOVE"}],
+   logica:[{dest:"Tag_10",op:"MOVE",expr:"3",si:"Tag_10 == 2 AND Tag_6"}]},
+  {n:4,titulo:"Paso 3 → 4: vacío confirmado",explicacion:"Se activa la ventosa; cuando el vacuostato confirma que agarró la pieza, pasa al paso 4.",
+   contactos:[{tag:"Tag_10 = 3",nombre:"Paso 3",tipo:"CMP"},{tag:"Tag_11",nombre:"Vacuostato",tipo:"NA"}],
+   salidas:[{tag:"Tag_10 = 4",nombre:"Paso := 4",tipo:"MOVE"}],
+   logica:[{dest:"Tag_10",op:"MOVE",expr:"4",si:"Tag_10 == 3 AND Tag_11"}]},
+  {n:5,titulo:"Paso 4 → 5: B arriba",explicacion:"B sube con la pieza; con B arriba pasa al paso 5.",
+   contactos:[{tag:"Tag_10 = 4",nombre:"Paso 4",tipo:"CMP"},{tag:"Tag_5",nombre:"B arriba",tipo:"NA"}],
+   salidas:[{tag:"Tag_10 = 5",nombre:"Paso := 5",tipo:"MOVE"}],
+   logica:[{dest:"Tag_10",op:"MOVE",expr:"5",si:"Tag_10 == 4 AND Tag_5"}]},
+  {n:6,titulo:"Paso 5 → 0: A atrás, fin de ciclo",explicacion:"A vuelve; con A atrás termina el ciclo y la ventosa suelta la pieza en reposo.",
+   contactos:[{tag:"Tag_10 = 5",nombre:"Paso 5",tipo:"CMP"},{tag:"Tag_3",nombre:"A atrás",tipo:"NA"}],
+   salidas:[{tag:"Tag_10 = 0",nombre:"Paso := 0",tipo:"MOVE"}],
+   logica:[{dest:"Tag_10",op:"MOVE",expr:"0",si:"Tag_10 == 5 AND Tag_3"}]},
+  {n:7,titulo:"Cilindro A",explicacion:"Electroválvula monoestable de A: afuera en los pasos 1 a 4.",
+   contactos:[{tag:"Tag_10 >= 1",nombre:"Paso ≥ 1",tipo:"CMP"},{tag:"Tag_10 <= 4",nombre:"Paso ≤ 4",tipo:"CMP"}],
+   salidas:[{tag:"Tag_7",nombre:"EV cilindro A",tipo:"BOBINA"}],
+   logica:[{dest:"Tag_7",op:"=",expr:"Tag_10 >= 1 AND Tag_10 <= 4"}]},
+  {n:8,titulo:"Cilindro B",explicacion:"Electroválvula monoestable de B: abajo en los pasos 2 y 3.",
+   contactos:[{tag:"Tag_10 = 2",nombre:"Paso 2",tipo:"CMP"},{tag:"Tag_10 = 3",nombre:"Paso 3",tipo:"PARALELO"}],
+   salidas:[{tag:"Tag_8",nombre:"EV cilindro B",tipo:"BOBINA"}],
+   logica:[{dest:"Tag_8",op:"=",expr:"Tag_10 == 2 OR Tag_10 == 3"}]},
+  {n:9,titulo:"Ventosa",explicacion:"Vacío activo desde el paso 3 hasta el final del ciclo.",
+   contactos:[{tag:"Tag_10 >= 3",nombre:"Paso ≥ 3",tipo:"CMP"}],
+   salidas:[{tag:"Tag_9",nombre:"Ventosa",tipo:"BOBINA"}],
+   logica:[{dest:"Tag_9",op:"=",expr:"Tag_10 >= 3"}]}
+ ],
+ entradas:[
+  {tag:"Tag_1",nombre:"Pulsador marcha",tipo:"pulsador"},
+  {tag:"Tag_2",nombre:"Pulsador parada (NC)",tipo:"pulsador_nc"},
+  {tag:"Tag_3",nombre:"A atrás",tipo:"sensor",inicial:1},
+  {tag:"Tag_4",nombre:"A adelante",tipo:"sensor"},
+  {tag:"Tag_5",nombre:"B arriba",tipo:"sensor",inicial:1},
+  {tag:"Tag_6",nombre:"B abajo",tipo:"sensor"},
+  {tag:"Tag_11",nombre:"Vacuostato",tipo:"sensor"}
+ ],
+ proceso:{tasas:[],realimentaciones:[{tag:"Tag_11",expr:"Tag_9",retardo_ms:400}]},
+ mimico:{tipo:"neumatica",paso:"Tag_10",ventosa:"Tag_9",vacio:"Tag_11",
+  cilindros:[{nombre:"Cilindro A (horizontal)",sale:"Tag_7",ini:"Tag_3",fin:"Tag_4",tiempo_ms:1300},{nombre:"Cilindro B (vertical)",sale:"Tag_8",ini:"Tag_5",fin:"Tag_6",tiempo_ms:900}]},
+ pista:"Pulsá MARCHA (Tag_1) y seguí el paso. Después forzá el vacuostato (Tag_11) en 0, como si no hubiera pieza: la secuencia queda clavada en el paso 3 y la red 4 te dice qué está esperando. Probá también la parada (Tag_2): no hace nada.",
+ variables:[
+  {original:"Tag_1",direccion:"%I0.0",nombre:"PB_MARCHA",tipo:"Bool",comentario:"Pulsador de marcha",confianza:"alta"},
+  {original:"Tag_2",direccion:"%I0.1",nombre:"PB_PARADA",tipo:"Bool",comentario:"Pulsador de parada, declarado pero sin uso",confianza:"media"},
+  {original:"Tag_3",direccion:"%I0.2",nombre:"A_ATRAS",tipo:"Bool",comentario:"Final de carrera cilindro A atrás",confianza:"alta"},
+  {original:"Tag_4",direccion:"%I0.3",nombre:"A_ADELANTE",tipo:"Bool",comentario:"Final de carrera cilindro A adelante",confianza:"alta"},
+  {original:"Tag_5",direccion:"%I0.4",nombre:"B_ARRIBA",tipo:"Bool",comentario:"Final de carrera cilindro B arriba",confianza:"alta"},
+  {original:"Tag_6",direccion:"%I0.5",nombre:"B_ABAJO",tipo:"Bool",comentario:"Final de carrera cilindro B abajo",confianza:"alta"},
+  {original:"Tag_11",direccion:"%I0.6",nombre:"VACUOSTATO",tipo:"Bool",comentario:"Vacío confirmado: hay pieza",confianza:"alta"},
+  {original:"Tag_7",direccion:"%Q0.0",nombre:"EV_A_SALE",tipo:"Bool",comentario:"Electroválvula cilindro A",confianza:"alta"},
+  {original:"Tag_8",direccion:"%Q0.1",nombre:"EV_B_BAJA",tipo:"Bool",comentario:"Electroválvula cilindro B",confianza:"alta"},
+  {original:"Tag_9",direccion:"%Q0.2",nombre:"EV_VACIO",tipo:"Bool",comentario:"Generador de vacío de la ventosa",confianza:"alta"},
+  {original:"Tag_10",direccion:"%MW10",nombre:"PASO_SECUENCIA",tipo:"Int",comentario:"Paso actual de la secuencia (0 a 5)",confianza:"alta"}
+ ],
+ secuencia:[
+  "Paso 0, reposo: con A atrás y B arriba, marcha arranca el ciclo.",
+  "Paso 1: A sale hasta su final de carrera adelante.",
+  "Paso 2: B baja sobre la pieza.",
+  "Paso 3: se activa la ventosa y se espera la confirmación del vacuostato.",
+  "Paso 4: B sube con la pieza.",
+  "Paso 5: A vuelve; al llegar atrás se suelta la pieza y vuelve al paso 0."
+ ],
+ hallazgos:[
+  {nivel:"alto",titulo:"La parada no hace nada",descripcion:"Tag_2 (%I0.1) está declarado pero no se usa en ninguna línea. Una vez iniciado, no hay forma de detener el ciclo desde el programa.",sugerencia:"Condicionar los avances de paso a la parada y definir un reposo seguro (además de la parada de emergencia cableada)."},
+  {nivel:"alto",titulo:"Secuencia sin supervisión de tiempo",descripcion:"Si falta la pieza o falla el vacío, la secuencia queda clavada en el paso 3 con B abajo, sin alarma. Lo mismo si se rompe cualquier final de carrera. Se ve forzando el vacuostato en 0.",sugerencia:"Un temporizador por paso (watchdog) con alarma que indique qué paso y qué señal faltó."},
+  {nivel:"medio",titulo:"Marcha por nivel: ciclo continuo",descripcion:"Si se mantiene marcha apretada (o el pulsador queda pegado), al volver al paso 0 arranca otro ciclo sin que nadie lo pida.",sugerencia:"Arrancar con el flanco de marcha y agregar un selector de ciclo único / continuo."},
+  {nivel:"medio",titulo:"Ninguna variable tiene nombre",descripcion:"Tag_1 a Tag_11 son los nombres por defecto de TIA Portal. Cualquier diagnóstico obliga a adivinar qué es cada señal.",sugerencia:"Renombrar con la tabla de Variables (está lista para copiar) y comentar cada paso."},
+  {nivel:"bajo",titulo:"Sin puesta a cero",descripcion:"Si se corta la energía a mitad de ciclo, el paso vuelve a 0 con los cilindros en cualquier posición y el ciclo no arranca hasta que alguien los lleve a mano a reposo.",sugerencia:"Una secuencia de puesta a cero: soltar vacío, subir B, volver A."}
+ ],
+ preguntas:["¿Qué está esperando la secuencia en el paso 3?","¿Cómo agrego un watchdog por paso?","¿Qué es cada Tag?"],
+ chat:[["¿Qué está esperando la secuencia en el paso 3?","En el paso 3 la ventosa ya está activa (Tag_9) y B está abajo. Para pasar al paso 4 la red 4 necesita Tag_11 = 1, es decir, que el vacuostato confirme que agarró la pieza.\n\nSi no hay pieza, la ventosa está tapada o falla el generador de vacío, Tag_11 nunca llega y la secuencia queda clavada ahí, sin alarma: no hay ningún temporizador que lo supervise."]],
+ corregido:`// ===================================================================
+// FB_PickAndPlace - Versión corregida y documentada (BORRADOR)
+// Origen: FC1 de S7-1200 con nombres por defecto (Tag_1 ... Tag_11).
+// Correcciones: parada efectiva, arranque por flanco, watchdog por
+// paso con alarma. Compilar y probar antes de usar.
+// ===================================================================
+FUNCTION_BLOCK "FB_PickAndPlace"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR
+      tWatchdog : TON_TIME;     // Tiempo máximo por paso
+      memMarcha : Bool;         // Flanco de marcha
+      pasoAnt : Int;            // Para reiniciar el watchdog al cambiar de paso
+   END_VAR
+   VAR_TEMP
+      arranque : Bool;
+   END_VAR
+
+BEGIN
+   // CORREGIDO: arranque por flanco (evita ciclos continuos sin querer)
+   #arranque := "PB_MARCHA" AND NOT #memMarcha;
+   #memMarcha := "PB_MARCHA";
+
+   // CORREGIDO: la parada frena los avances y se queda en el paso actual
+   IF "PB_PARADA" AND NOT "FALLA_SECUENCIA" THEN
+      CASE "PASO_SECUENCIA" OF
+         0: // Reposo
+            IF #arranque AND "A_ATRAS" AND "B_ARRIBA" THEN
+               "PASO_SECUENCIA" := 1;
+            END_IF;
+         1: // A adelante
+            IF "A_ADELANTE" THEN "PASO_SECUENCIA" := 2; END_IF;
+         2: // B abajo
+            IF "B_ABAJO" THEN "PASO_SECUENCIA" := 3; END_IF;
+         3: // Esperar vacío
+            IF "VACUOSTATO" THEN "PASO_SECUENCIA" := 4; END_IF;
+         4: // B arriba
+            IF "B_ARRIBA" THEN "PASO_SECUENCIA" := 5; END_IF;
+         5: // A atrás: fin de ciclo
+            IF "A_ATRAS" THEN "PASO_SECUENCIA" := 0; END_IF;
+      END_CASE;
+   END_IF;
+
+   // CORREGIDO: watchdog de 5 s por paso (no corre en reposo)
+   IF "PASO_SECUENCIA" <> #pasoAnt THEN
+      #tWatchdog(IN := FALSE, PT := T#5S);
+      #pasoAnt := "PASO_SECUENCIA";
+   END_IF;
+   #tWatchdog(IN := "PASO_SECUENCIA" <> 0, PT := T#5S);
+   IF #tWatchdog.Q THEN
+      "FALLA_SECUENCIA" := TRUE;
+      "PASO_FALLA" := "PASO_SECUENCIA";   // para el HMI: en qué paso se trabó
+   END_IF;
+   // PENDIENTE: rearme de la falla y secuencia de puesta a cero.
+
+   // --- Salidas ---
+   "EV_A_SALE" := "PASO_SECUENCIA" >= 1 AND "PASO_SECUENCIA" <= 4;
+   "EV_B_BAJA" := "PASO_SECUENCIA" = 2 OR "PASO_SECUENCIA" = 3;
+   "EV_VACIO" := "PASO_SECUENCIA" >= 3;
+END_FUNCTION_BLOCK`
+}
+];
+
+</script>
 <script>
 {
 const EJEMPLO_PROG = `NETWORK 1
@@ -935,7 +1290,7 @@ $("#run").addEventListener("click", async () => {
   if (!$("#prog").value.trim() && !adjuntos.length) { $("#st").textContent = "Pegá un programa o subí archivos primero."; return; }
   if (EJEMPLOS.some(x=>x.programa.trim()===$("#prog").value.trim()) && !adjuntos.length) { $("#st").textContent = "Ese es el ejemplo: pegá tu programa o subí fotos."; return; }
   const sample = await getSample();
-  if (!sample) { $("#st").textContent = "En esta demo pública el análisis con IA está desactivado. Explorá el ejemplo: simulación, hallazgos, versión corregida y documento."; return; }
+  if (!sample) { $("#st").textContent = "En esta demo pública el análisis con IA está desactivado. Explorá los ejemplos: simulación, hallazgos, versión corregida y documento."; return; }
   const btn = $("#run"); btn.disabled = true; $("#st").textContent = "Leyendo el programa…";
   try {
     let usar = imgs;
@@ -958,7 +1313,7 @@ $("#exs").addEventListener("click", e => { const b = e.target.closest("[data-ex]
 
 $("#genfix").addEventListener("click", async e => {
   const b = e.currentTarget, sample = await getSample();
-  if (!sample) { $("#fixcode").textContent = "En esta demo pública el análisis con IA está desactivado. Explorá el ejemplo: simulación, hallazgos, versión corregida y documento."; return; }
+  if (!sample) { $("#fixcode").textContent = "En esta demo pública el análisis con IA está desactivado. Explorá los ejemplos: simulación, hallazgos, versión corregida y documento."; return; }
   b.disabled = true; $("#fixcode").textContent = "Reescribiendo…";
   try {
     const r = await sample(`Sos un ingeniero de automatización experto en TIA Portal. Reescribí este programa de PLC como un FUNCTION_BLOCK en SCL importable en TIA Portal (fuente externa), con nombres simbólicos sugeridos, comentarios en castellano en cada sección y CORRIGIENDO estos hallazgos: ${JSON.stringify(A.hallazgos)}. Marcá con "// CORREGIDO:" cada cambio y con "// PENDIENTE:" lo que requiera hardware o decisión del técnico. Encabezado con el aviso de que es un borrador a compilar y probar. Devolvé SOLO el código.\n\nVariables sugeridas: ${JSON.stringify(A.variables)}\n\n${progTexto}`,
@@ -968,13 +1323,13 @@ $("#genfix").addEventListener("click", async e => {
   finally { b.disabled = false; }
 });
 
-const DEMO_QA = {"¿Qué tiene que pasar para que arranque la bomba 2?": "Cuatro condiciones a la vez (red 4):\n• Sistema en automático (M10.0 = 1).\n• Nivel por encima de 30 % (M12.0 = 0).\n• Térmico de la bomba 2 sano (I0.5 = 1).\n• Selección en bomba 2 (M20.1 = 1).\n\nLa selección cambia sola en cada flanco de nivel bajo (red 5), así que la bomba 2 arranca en el ciclo siguiente a una parada de la bomba 1.", "¿Por qué podría quedar todo parado sin alarma?": "Por el térmico de la bomba seleccionada. Si salta, no arranca ninguna bomba, porque la selección no cambia a la otra, y ninguna salida avisa del problema. El tanque puede llenarse sin que nadie se entere.\n\nAdemás, una falla de marcha en seco en una bomba para todo el sistema aunque la otra esté sana.\n\nCorrección: alarmar el térmico y pasar la selección a la bomba disponible (ver Hallazgos y Versión corregida).", "¿Cómo le agrego histéresis al nivel bajo en Ladder?": "Reemplazá la comparación directa por un set/reset:\n• Una red que SETEA M12.0 (nivel bajo) cuando el nivel baja de 30 %.\n• Otra red que lo RESETEA recién cuando el nivel supera 40 %.\n\nAsí la bomba para en 30 % y no vuelve a arrancar hasta 40 %, y deja de arrancar y parar en cada oscilación. Hacé lo mismo en 80 % para la válvula de llenado.\n\nEn la pestaña Versión corregida está implementado en SCL."};
+const DEMO_QA = {"¿Por qué podría quedar todo parado sin alarma?": "Por el térmico de la bomba seleccionada. Si salta, no arranca ninguna bomba, porque la selección no cambia a la otra, y ninguna salida avisa del problema. El tanque puede llenarse sin que nadie se entere.\n\nAdemás, una falla de marcha en seco en una bomba para todo el sistema aunque la otra esté sana.\n\nCorrección: alarmar el térmico y pasar la selección a la bomba disponible (ver Hallazgos y Versión corregida).", "¿Cómo le agrego histéresis al nivel bajo en Ladder?": "Reemplazá la comparación directa por un set/reset:\n• Una red que SETEA M12.0 (nivel bajo) cuando el nivel baja de 30 %.\n• Otra red que lo RESETEA recién cuando el nivel supera 40 %.\n\nAsí la bomba para en 30 % y no vuelve a arrancar hasta 40 %, y deja de arrancar y parar en cada oscilación. Hacé lo mismo en 80 % para la válvula de llenado.\n\nEn la pestaña Versión corregida está implementado en SCL.", "¿Qué pasa si se corta el aire con el empujador afuera?": "La cinta vuelve a arrancar aunque el empujador siga afuera, porque el final de carrera de empujador atrás (I0.5) no se usa en la red 2. La caja siguiente puede chocar con la paleta.\n\nY si el aire se corta mientras el cilindro está saliendo, nunca llega I0.4: Q0.1 no se resetea, la cinta queda parada para siempre y no se enciende ninguna alarma.\n\nCorrección: I0.5 en serie en la red 2 y un temporizador de 2 s sobre el empujador con alarma (ver Versión corregida).", "¿Cómo cuento con flanco en Ladder?": "Dos formas:\n• Contacto de flanco positivo (P / FP) sobre I0.2, con una marca auxiliar que guarda el estado anterior. Su salida vale 1 un solo ciclo, cuando la caja empieza a tapar la fotocélula, y ahí sumás 1.\n• Un contador CU / CTU con I0.2 en la entrada de conteo: ya cuenta solo en el flanco.\n\nEn la pestaña Versión corregida está resuelto en SCL.", "¿Cómo agrego un watchdog por paso?": "Un temporizador TON que arranca al entrar en cada paso y se reinicia cuando el paso cambia. Si vence el tiempo máximo del paso (un poco más que el recorrido normal del cilindro), activás una alarma que diga qué paso y qué señal faltó, por ejemplo: \"Paso 3: falta vacuostato (Tag_11)\".\n\nEn SCL alcanza con guardar el paso anterior y resetear el TON cuando cambia. Está implementado en la pestaña Versión corregida.", "¿Qué es cada Tag?": "Son los nombres por defecto de TIA Portal, Tag_1 a Tag_11. En la pestaña Variables está la tabla con lo que hace cada uno según cómo se usa en el programa, lista para copiar y renombrar.\n\nPor ejemplo: Tag_2 (%I0.1) es la parada, declarada pero sin uso; Tag_9 es la ventosa y Tag_11 el vacuostato.", "¿Por qué se completa el lote antes de tiempo?": "Porque la red 3 suma sin flanco: mientras I0.2 está en 1, en cada ciclo de scan ejecuta MW10 := MW10 + 1. Una caja tapa la fotocélula durante cientos de milisegundos y el PLC hace un ciclo cada pocos milisegundos, así que una sola caja suma decenas o cientos.\n\nSe arregla poniendo un flanco positivo (FP con una marca auxiliar) antes de la suma, o usando un contador CU, que ya cuenta solo en el flanco.", "¿Qué está esperando la secuencia en el paso 3?": "En el paso 3 la ventosa ya está activa (Tag_9) y B está abajo. Para pasar al paso 4 la red 4 necesita Tag_11 = 1, es decir, que el vacuostato confirme que agarró la pieza.\n\nSi no hay pieza, la ventosa está tapada o falla el generador de vacío, Tag_11 nunca llega y la secuencia queda clavada ahí, sin alarma: no hay ningún temporizador que lo supervise.", "¿Qué tiene que pasar para que arranque la bomba 2?": "Cuatro condiciones a la vez (red 4):\n• Sistema en automático (M10.0 = 1).\n• Nivel por encima de 30 % (M12.0 = 0).\n• Térmico de la bomba 2 sano (I0.5 = 1).\n• Selección en bomba 2 (M20.1 = 1).\n\nLa selección cambia sola en cada flanco de nivel bajo (red 5), así que la bomba 2 arranca en el ciclo siguiente a una parada de la bomba 1."};
 async function preguntar(q){
   q = q.trim(); if (!q) return;
   const sample = await getSample();
   chat.push({role:"user",content:q}); pintarChat(); $("#q").value = "";
   if (!sample && DEMO_QA[q]) { chat.push({role:"assistant",content:DEMO_QA[q]}); pintarChat(); return; }
-  if (!sample) { chat.push({role:"assistant",content:"En esta demo pública el análisis con IA está desactivado. Explorá el ejemplo: simulación, hallazgos, versión corregida y documento."}); pintarChat(); return; }
+  if (!sample) { chat.push({role:"assistant",content:"En esta demo pública el análisis con IA está desactivado. Explorá los ejemplos: simulación, hallazgos, versión corregida y documento."}); pintarChat(); return; }
   const vivo = Object.entries(S).filter(([k])=>!k.endsWith("_mem")).map(([k,v])=>`${k}=${Number.isInteger(+v)?v:(+v).toFixed(1)}`).join(", ");
   const base = `Sos un ingeniero de automatización experto. Respondé sobre este programa de PLC en castellano rioplatense técnico, breve y concreto, citando redes y direcciones. Si no se puede saber desde el programa, decilo.\n\n${progTexto}\n\nANÁLISIS:\n${JSON.stringify({resumen:A.resumen,redes:A.redes,variables:A.variables})}\n\nESTADO ACTUAL DE LA SIMULACIÓN: ${vivo}`;
   const msgs = chat.map((m,i)=> i===0 ? {role:"user",content:base+"\n\nPregunta: "+m.content} : m);
