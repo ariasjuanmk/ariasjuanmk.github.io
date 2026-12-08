@@ -49,6 +49,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .hero h1::after{content:"";display:block;width:96px;height:8px;background:var(--yel);margin-top:20px}
 .hero p{margin:0;font-size:18px;max-width:42ch;color:var(--muted)}
 .hero p b{color:var(--ink);font-weight:600}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:32px}.who{flex-direction:row;align-items:center;gap:20px}.me{width:96px;flex:none;box-shadow:6px 6px 0 var(--yel)}.hero h1{font-size:clamp(36px,10.5vw,48px)}.hero h1::after{width:72px;height:6px;margin-top:16px}.hero p{font-size:19px;max-width:none}.hero p b{display:block;font-size:22px;margin-bottom:4px}}
 </style>
 <header class="band" style="padding-bottom:0">
  <div class="in">
