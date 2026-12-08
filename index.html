@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio Juan Simón Arias</title>
-<meta name="description" content="Portfolio de Juan Simón Arias: herramientas con IA para negocios, proyectos, música, deporte y seguridad.">
+<meta name="description" content="Portfolio de Juan Simón Arias: desarrollo de software e IA para negocios, proyectos, música, deporte y seguridad.">
 <meta name="claude:search" content="Portfolio personal minimalista de proyectos de software hechos con IA, con fondo blanco, texto negro y detalles en amarillo y rojo. Arriba hay un índice numerado de proyectos; debajo, fichas con el problema, lo que se hizo, el resultado y las herramientas, filtros por área y una lista de proyectos chicos. Parecido a una web de portfolio de desarrollador de estilo suizo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
@@ -42,6 +42,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .top nav a:hover{box-shadow:inset 0 -3px 0 var(--yel)}
 .mark{font-family:var(--display);font-weight:700;font-size:18px}
 .mark i{display:inline-block;width:10px;height:10px;background:var(--red);border-radius:50%;margin-left:4px}
+.who{display:flex;flex-direction:column;gap:24px}
+.me{width:clamp(112px,12vw,160px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;box-shadow:8px 8px 0 var(--yel)}
 .hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end;padding-top:clamp(36px,6vw,88px)}
 .hero h1{font-size:clamp(48px,8vw,104px)}
 .hero h1::after{content:"";display:block;width:96px;height:8px;background:var(--yel);margin-top:20px}
@@ -55,8 +57,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
    <nav><a href="#indice">Índice</a><a href="#proyectos">Proyectos</a><a href="#otros">Otros</a><a href="#contacto">Contacto</a><a href="CV-Juan-Simon-Arias.pdf" download="CV-Juan-Simon-Arias.pdf">CV</a></nav>
   </div>
   <div class="hero">
-   <h1>Juan Simón Arias</h1>
-   <p>Desarrollo herramientas con IA para <b>negocios, proyectos, música, deporte y seguridad.</b></p>
+   <div class="who"><img class="me" src="img/foto.webp" alt="Juan Simón Arias" width="160" height="160"><h1>Juan Simón Arias</h1></div>
+   <p><b>Desarrollo de software e IA.</b> Creo herramientas para negocios, proyectos, música, deporte y seguridad.</p>
   </div>
  </div>
 </header>
@@ -114,6 +116,7 @@ dd ul{margin:0;padding-left:20px}
 .shot .bar i:first-child{background:var(--red)}.shot .bar i:nth-child(2){background:var(--yel)}
 .shot .body{flex:1;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:clamp(44px,6vw,80px);letter-spacing:-.04em}
 .pic{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--line);background:var(--soft)}
+.sublink{align-self:flex-start;margin-top:4px;font-weight:600;text-decoration:underline;text-decoration-color:var(--yel);text-decoration-thickness:3px;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
 .sub .pic{margin-bottom:8px}
 .shot small{position:absolute;bottom:8px;right:12px;font-size:13px;color:var(--muted)}
 @media(max-width:860px){.card.big{grid-template-columns:1fr;gap:20px}}
@@ -200,16 +203,16 @@ const P=[
 {id:"aerus",img:"img/aerus.webp",t:"AERUS Sessions",a:"mus",big:true,one:"Salas para tocar, grabar y producir música a distancia, en tiempo real.",prob:"Producir con otros músicos a distancia suele significar mandar archivos de ida y vuelta, sin escucharse en vivo.",did:["Salas con código de acceso para hasta 10 personas, con aprobación de cada ingreso","Audio en vivo del micrófono, del PC y del DAW, con calidad y latencia ajustables","Pantalla compartida del DAW y pedido de control remoto","Supresión de ruido, push-to-talk, chat, grabación, transcripción y asistente"],res:"Versión 0.8.3 publicada como app de escritorio con instalador propio.",tools:["App de escritorio","Audio en tiempo real","Windows"]},
 {id:"guardian",img:"img/guardian.webp",t:"Guardián Defensivo",a:"seg",big:true,one:"Audita tu código, vigila en vivo los ataques a tu PC y a tus apps, y te ayuda a cerrar los agujeros.",prob:"Un desarrollador o un negocio chico no tiene un equipo de seguridad que revise su código ni que mire quién intenta entrar.",did:["Auditor de código para JavaScript, TypeScript, Python, PHP, Ruby, Go, Java, C#, scripts, configuración y HTML: detecta inyecciones, eval, TLS débil, CORS abierto, secretos hardcodeados, SSRF, cripto débil, JWT fijo y más","Secretos detectados por entropía y dependencias revisadas contra CVEs conocidos (npm audit, pip-audit, osv-scanner, Semgrep opcional)","Hallazgos con nivel de confianza, filtros, línea base, corrección automática con respaldo y deshacer, e informe en PDF o Markdown","Defensa en vivo: ataques en logs de nginx/Apache, acciones sospechosas en el registro de auditoría de tus apps (ventas anuladas, fuera de horario, accesos denegados), y logins fallidos, RDP y escaneos de puertos en Windows","Riesgo por IP, detección de fuerza bruta y filtro de falsos positivos de la red local, con notificaciones de Windows e historial exportable","Endurecimiento: lista lo que hay que reforzar y deja listo el arreglo cuando es mecánico","Agente para Claude Code con subagentes (centinela, auditor, respondedor) y comandos /vigilar, /auditar e /informe"],res:"Siempre propone, nunca rompe: no ataca ni escanea a terceros, no bloquea ni borra, y no modifica el código sin tu aprobación.",tools:["Claude Code","Semgrep","OSV","Windows"]},
 {id:"cutline",big:true,img:"img/cutline.webp",t:"ÆRUS Cutline Pro",a:"com",one:"Editor de video de escritorio, con línea de tiempo, efectos, textos y transiciones.",prob:"Editar transmisiones largas de partidos sin depender de editores pesados o pagos.",did:["Proyectos con biblioteca de medios y proxies livianos","Línea de tiempo con pistas de video y audio","Plantillas, textos, stickers, efectos y transiciones","Exportación del video final"],res:"",tools:["App de escritorio","Video"]},
-{id:"manager",big:true,img:"img/manager.webp",t:"Mánager Fútbol 2026",a:"dep",one:"Simulador de gestión de fútbol argentino al estilo PC Fútbol, en el navegador.",prob:"Los clásicos mánager de fútbol no tienen una edición argentina actual.",did:["Gestión de plantel, tácticas y temporada","Se juega directo en el navegador, sin instalar"],res:"",tools:["Claude","HTML/JS"]},
-{id:"plc",big:true,img:"img/plc.webp",t:"Descifrador de programas PLC",a:"seg",one:"Toma un programa de PLC heredado, lo explica, lo simula en vivo y dice por qué no arranca.",prob:"Los programas heredados (por ejemplo de Siemens S7-300 en AWL) suelen venir sin un solo comentario.",did:["Lee exportaciones de TIA Portal o STEP 7 (AWL/STL, SCL, XML) y fotos del Ladder","Explica cada red en castellano","Simulación en vivo del proceso con entradas que se pueden forzar","Detecta fallas de lógica, como falta de histéresis o alarmas que no saltan"],res:"",tools:["Claude","HTML/JS"]},
+{id:"manager",demo:"https://ariasjuanmk.github.io/demos/manager/",big:true,img:"img/manager.webp",t:"Mánager Fútbol 2026",a:"dep",one:"Simulador de gestión de fútbol argentino al estilo PC Fútbol, en el navegador.",prob:"Los clásicos mánager de fútbol no tienen una edición argentina actual.",did:["Gestión de plantel, tácticas y temporada","Se juega directo en el navegador, sin instalar"],res:"",tools:["Claude","HTML/JS"]},
+{id:"plc",demo:"https://ariasjuanmk.github.io/demos/plc/",big:true,img:"img/plc.webp",t:"Descifrador de programas PLC",a:"seg",one:"Toma un programa de PLC heredado, lo explica, lo simula en vivo y dice por qué no arranca.",prob:"Los programas heredados (por ejemplo de Siemens S7-300 en AWL) suelen venir sin un solo comentario.",did:["Lee exportaciones de TIA Portal o STEP 7 (AWL/STL, SCL, XML) y fotos del Ladder","Explica cada red en castellano","Simulación en vivo del proceso con entradas que se pueden forzar","Detecta fallas de lógica, como falta de histéresis o alarmas que no saltan"],res:"",tools:["Claude","HTML/JS"]},
 {id:"nissi",img:"img/nissi.webp",t:"Nissi Video",a:"neg",big:true,one:"Genera el video del showroom de una tienda de ropa a partir de las fotos de sus productos.",prob:"Armar a mano un video con todo el catálogo de la tienda lleva horas cada vez que entra mercadería.",did:["Organiza los productos por categoría y deja elegir qué fotos entran","Quita el fondo de las fotos automáticamente","Muestra el nombre del producto y calcula la duración del video","Genera el video final con un clic"],res:"",tools:["App de escritorio","Procesamiento de imagen","Video"]}
 ];
 const O=[
 ["Mi agente","La comida te llega a casa sin moverte de la silla: el agente hace la compra del súper en Carrefour, La Anónima o Maxiconsumo, compara precios y, si lo deseás, también paga. Además resuelve tus pendientes y te deja aprobar el resto.","img/agente.webp"],
 ["Pantalla en Vivo","Ver y manejar la PC desde el celular con un código QR y un PIN, por Wi-Fi local.","img/pantalla.webp"],
-["Radar de Ofertas","Gestión para agencias de viaje: búsqueda de vuelos, hoteles, paquetes, alertas y clientes.","img/radar.webp"],
-["Editor de enfoque y color","Editor de video en el navegador: desenfoque de fondo con detección de persona por IA y corrección de color.","img/editor.webp"],
-["Conversor de BPM","Cambia el tempo de una canción a otro BPM y la fija a tempo constante, todo en el navegador.","img/bpm.webp"]
+["Radar de Ofertas","Gestión para agencias de viaje: búsqueda de vuelos, hoteles, paquetes, alertas y clientes.","img/radar.webp","https://ariasjuanmk.github.io/demos/radar/"],
+["Editor de enfoque y color","Editor de video en el navegador: desenfoque de fondo con detección de persona por IA y corrección de color.","img/editor.webp","https://ariasjuanmk.github.io/demos/editor/"],
+["Conversor de BPM","Cambia el tempo de una canción a otro BPM y la fija a tempo constante, todo en el navegador.","img/bpm.webp","https://ariasjuanmk.github.io/demos/bpm/"]
 ];
 const A={all:"Todos",dep:"Deporte",neg:"Negocios",mus:"Música",com:"Video y comunidad",seg:"Seguridad e industria"};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -222,14 +225,14 @@ const card=(p,i)=>{
  <dl>${p.prob?`<div><dt>Problema</dt><dd>${esc(p.prob)}</dd></div>`:""}
  ${p.did.length?`<div><dt>Qué hice</dt><dd><ul>${p.did.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></dd></div>`:""}
  ${p.res?`<div class="res"><dt>Resultado</dt><dd>${esc(p.res)}</dd></div>`:""}</dl>
- <div class="chips">${p.tools.map(t=>`<span>${esc(t)}</span>`).join("")}</div>${p.url?`<a class="go" href="${esc(p.url)}" target="_blank" rel="noopener">Ver sitio</a>`:""}`;
+ <div class="chips">${p.tools.map(t=>`<span>${esc(t)}</span>`).join("")}</div>${p.url?`<a class="go" href="${esc(p.url)}" target="_blank" rel="noopener">Ver sitio</a>`:""}${p.demo?`<a class="go" href="${esc(p.demo)}" target="_blank" rel="noopener">Probar demo</a>`:""}`;
  const shot=p.img?`<img class="pic" src="${p.img}" alt="Captura de ${esc(p.t)}" loading="lazy">`:`<div class="shot" aria-hidden="true"><div class="body">${esc(ini(p.t))}</div><small>Captura o GIF</small></div>`;
  return p.big?`<article class="card big" id="p-${p.id}" data-a="${p.a}"><div style="display:flex;flex-direction:column;gap:12px">${body}</div>${shot}</article>`
  :`<article class="card" id="p-${p.id}" data-a="${p.a}">${p.img?shot:""}${body}</article>`;
 };
 const cards=document.getElementById("cards");
 cards.innerHTML=P.map(card).join("");
-document.getElementById("others").innerHTML=O.map(b=>`<div class="sub">${b[2]?`<img class="pic" src="${b[2]}" alt="Captura de ${esc(b[0])}" loading="lazy">`:""}<b>${esc(b[0])}</b><span>${esc(b[1])}</span></div>`).join("");
+document.getElementById("others").innerHTML=O.map(b=>`<div class="sub">${b[2]?`<img class="pic" src="${b[2]}" alt="Captura de ${esc(b[0])}" loading="lazy">`:""}<b>${esc(b[0])}</b><span>${esc(b[1])}</span>${b[3]?`<a class="sublink" href="${esc(b[3])}" target="_blank" rel="noopener">Probar demo</a>`:""}</div>`).join("");
 const F=document.getElementById("filters");
 F.innerHTML=Object.entries(A).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k==="all"}">${v}</button>`).join("");
 const setF=k=>{F.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));cards.querySelectorAll(".card").forEach(c=>c.hidden=!(k==="all"||c.dataset.a===k))};

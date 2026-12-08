@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es"><head><script>if(!window.claude){window.claude={use:async n=>n==="downloads"?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}}:null}}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar de Ofertas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de trabajo de agencia, clara y rápida, con aire de viaje.
+   IDEA: tarjeta de embarque + tablero de precios: cada oferta se ve como un pase.
+   PICTURE: la mejor oferta como pase de embarque y el gráfico de precio de la ruta.
+   COLOUR/TYPE: blanco, tinta, turquesa caribe dominante, coral de acento; Archivo + Inter.
+   LAYOUT: barra superior con pestañas, primera vista = ofertas; formularios en una columna. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1716);--ink:light-dark(#0f1a1a,#e8f2f1);--mut:light-dark(#5b6b6a,#93a8a6);--sea:light-dark(#00a19b,#2cc9c1);--sea2:light-dark(#e3f6f5,#123331);--cor:light-dark(#ff5a3c,#ff7a60);--line:light-dark(#dfe8e7,#22403d);--card:light-dark(#f6fafa,#112220)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:19px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut);font-size:14px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px}
+button{border:0;background:var(--sea);color:#fff;font-weight:600;padding:0 16px;cursor:pointer}button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+input,select{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:100%}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}td.r,th.r{text-align:right}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+.top{background:var(--sea);color:#fff;padding:14px max(5vw,16px) 0}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.brand{font-family:Archivo;font-weight:800;font-size:22px}.brand small{font:500 13px Inter;opacity:.85;display:block}
+.top button{background:#fff;color:#006e6a}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:12px auto 0}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;opacity:.85}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+.badge{background:var(--cor);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
+</style>
+<header class="top"><div class="wrap"><div class="brand">Radar de Ofertas<small>Gestión de agencia · vuelos, hoteles y paquetes</small></div>
+<div style="display:flex;gap:10px;align-items:center"><span id="last" class="num" style="font-size:14px;opacity:.9"></span><button id="scan">Escanear precios</button></div></div>
+<nav id="nav"></nav></header>
+<p class="mut" style="text-align:center;margin:8px 16px 0">Prototipo con datos de ejemplo: los precios se simulan; en el sistema real vendrían de APIs de vuelos y hoteles.</p>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) 130px;background:var(--sea2);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.pass .main{padding:22px}.pass .stub{border-left:2px dashed var(--line);padding:22px 16px;display:flex;flex-direction:column;justify-content:space-between;background:var(--card)}
+.codes{display:flex;align-items:center;gap:14px;margin:14px 0}.codes b{font:800 clamp(40px,7vw,60px)/1 Archivo}.codes svg{flex:1;height:24px;color:var(--sea)}
+.price{font:800 clamp(34px,5vw,48px)/1 Archivo;color:var(--cor)}
+.chip{display:inline-block;background:var(--cor);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
+.chip.ok{background:var(--sea)}.chip.g{background:var(--line);color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.card .p{font:800 26px Archivo}.card button{margin-top:auto}
+</style>
+<main>
+<style>
+.sbox{background:var(--sea);border-radius:18px;padding:clamp(16px,3vw,26px);color:#fff}
+.sbox h2{color:#fff}.sbox p{margin:6px 0 0;opacity:.92}
+.sform{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:16px;align-items:end}
+.sform label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.sform input{border:0;background:#fff;color:#0f1a1a}
+.sform .chk{display:flex;align-items:center;gap:8px;font-weight:500}.sform .chk input{width:22px;min-height:22px}
+.sform button{background:var(--cor)}
+.sform .swap{background:rgba(255,255,255,.18);color:#fff;padding:0 12px}
+.rt{display:flex;align-items:baseline;gap:10px;font:800 26px Archivo}.rt i{flex:1;border-top:2px dashed var(--line);transform:translateY(-8px)}
+.int{display:grid;gap:8px;margin-top:8px;padding-top:10px;border-top:1px dashed var(--line)}
+.hist{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.hist button{background:var(--sea2);color:var(--ink);font-weight:500;min-height:40px}
+</style>
+<section id="v-buscar" class="band view"><div class="wrap">
+<div class="sbox"><h2>¿Desde dónde y adónde querés viajar?</h2><p>Escribí la ciudad o elegila de la lista. Dejá "Hacia" vacío para ver los destinos más baratos.</p>
+<form id="fBus" class="sform">
+<label>Desde<input name="o" list="dlCiu" required placeholder="Ej: Salta" autocomplete="off"></label>
+<label>Hacia<input name="d" list="dlCiu" placeholder="Cualquier destino" autocomplete="off"></label>
+<label>Mes de ida<input name="i" type="month" required></label>
+<label>Mes de vuelta<input name="v" type="month"></label>
+<label class="chk"><input type="checkbox" name="dir"> Solo directos</label>
+<div style="display:flex;gap:8px"><button type="button" class="swap" id="swap" aria-label="Invertir origen y destino">⇄</button><button style="flex:1">Buscar vuelos</button></div>
+</form><datalist id="dlCiu"></datalist></div>
+<p class="mut" id="busEst" style="margin-top:16px"></p><div class="cards" id="busRes"></div>
+<h3 style="margin-top:28px">Lo que más se busca</h3><p class="mut">Cada búsqueda queda registrada: así sabés desde dónde y hacia dónde quiere viajar la gente.</p><div class="hist" id="busHist"></div>
+</div></section>
+
+<section id="v-ofertas" class="band view" hidden><div class="wrap">
+<div class="hero"><div><p class="mut" style="margin:0 0 6px">Mejor oferta detectada ahora</p><div id="best"></div></div>
+<div class="card" style="padding:16px 16px 8px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>Evolución del precio</h3><select id="chartSel" style="width:auto"></select></div><div class="fig" id="figc"><svg id="chart"></svg></div></div></div>
+<h2 style="margin-top:32px">Ofertas por debajo del precio objetivo</h2><p class="mut" id="dealsCount"></p><div class="cards" id="deals"></div>
+</div></section>
+
+<section id="v-alertas" class="band view" hidden><div class="wrap">
+<h2>Alertas de rutas</h2><p class="mut">El radar avisa cuando el precio ida y vuelta por persona baja del objetivo.</p>
+<form id="fAlert" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0;align-items:end">
+<label>Origen<select name="from"></select></label><label>Destino<select name="to"></select></label><label>Objetivo USD<input name="tgt" type="number" min="50" required value="450"></label><button>Crear alerta</button></form>
+<table class="stack"><thead><tr><th>Ruta</th><th class="r">Actual</th><th class="r">Objetivo</th><th class="r">Mínimo visto</th><th>Estado</th><th></th></tr></thead><tbody id="tAlerts"></tbody></table>
+</div></section>
+
+<section id="v-hoteles" class="band view" hidden><div class="wrap">
+<h2>Hoteles en destinos con alerta</h2><p class="mut">Precio por noche, habitación doble. Se marca cuando baja de la tarifa objetivo.</p>
+<div style="max-width:320px;margin:14px 0"><select id="hotDest"></select></div>
+<table class="stack"><thead><tr><th>Hotel</th><th>Destino</th><th>Categoría</th><th class="r">Noche</th><th class="r">Objetivo</th><th>Estado</th></tr></thead><tbody id="tHotels"></tbody></table>
+</div></section>
+
+<style>.pk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}@media(max-width:800px){.pk{grid-template-columns:minmax(0,1fr)}}.pk form{display:grid;gap:12px}.tot{background:var(--sea2);border-radius:18px;padding:22px;border:1px solid var(--line)}.tot .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}</style>
+<section id="v-paquetes" class="band view" hidden><div class="wrap">
+<h2>Armar paquete</h2><p class="mut">Vuelo + hotel + traslados, con tu margen. El precio usa la última cotización del radar.</p>
+<div class="pk" style="margin-top:16px"><form id="fPack"><label>Ruta<select name="route"></select></label><label>Hotel<select name="hotel"></select></label>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><label>Noches<input name="nights" type="number" min="1" value="7"></label><label>Pasajeros<input name="pax" type="number" min="1" value="2"></label><label>Margen %<input name="mk" type="number" min="0" value="12"></label></div>
+<label><input type="checkbox" name="tr" checked style="width:auto;min-height:auto"> Incluir traslados (USD 35 por persona)</label></form>
+<div class="tot" id="packOut"></div></div>
+<h3 style="margin-top:32px">Paquetes guardados</h3><table class="stack"><thead><tr><th>Paquete</th><th class="r">Total</th><th class="r">Por persona</th><th class="r">Ganancia</th><th></th></tr></thead><tbody id="tPacks"></tbody></table>
+</div></section>
+
+<section id="v-clientes" class="band view" hidden><div class="wrap">
+<h2>Clientes</h2><p class="mut">Cada cliente recibe solo las ofertas de sus destinos y dentro de su presupuesto.</p>
+<form id="fCli" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0;align-items:end">
+<label>Nombre<input name="n" required></label><label>WhatsApp<input name="w" placeholder="5493875551234" inputmode="tel"></label><label>Email<input name="e" type="email"></label><label>Destinos<select name="d" multiple style="min-height:88px"></select></label><label>Presupuesto USD<input name="b" type="number" value="800"></label><button>Agregar</button></form>
+<input id="q" placeholder="Buscar cliente o destino" style="max-width:360px;margin-bottom:10px">
+<table class="stack"><thead><tr><th>Cliente</th><th>Contacto</th><th>Destinos</th><th class="r">Presupuesto</th><th></th></tr></thead><tbody id="tCli"></tbody></table>
+</div></section>
+
+<section id="v-avisos" class="band view" hidden><div class="wrap">
+<h2>Avisos a clientes</h2><p class="mut">Mensajes armados automáticamente cuando aparece una oferta. Abrí WhatsApp o copiá el email para enviarlo.</p>
+<div id="notes" style="display:grid;gap:12px;margin-top:16px"></div>
+</div></section>
+</main>
+<div id="toast" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:9"></div>
+
+<script>{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s),usd=n=>'USD '+Math.round(n).toLocaleString('es-AR');
+const ORI={SLA:'Salta',AEP:'Buenos Aires',COR:'Córdoba',MDZ:'Mendoza'};
+const DST={GIG:['Río de Janeiro',520],FLN:['Florianópolis',390],CUN:['Cancún',980],MIA:['Miami',870],MAD:['Madrid',1250],PUJ:['Punta Cana',1050],BRC:['Bariloche',260],SCL:['Santiago',300]};
+const HOT=[['Copacabana Mar','GIG',4,140],['Ipanema Inn','GIG',3,95],['Jurerê Beach','FLN',4,120],['Pousada Lagoa','FLN',3,70],['Riu Caribe','CUN',5,290],['Hotel Xbalamqué','CUN',4,150],['Brickell Suites','MIA',4,210],['Gran Vía Centro','MAD',3,115],['Bávaro Resort','PUJ',5,260],['Llao Llao Lodge','BRC',5,330],['Cerro Otto Hostal','BRC',3,85],['Providencia Plaza','SCL',4,110]].map((h,i)=>({id:'h'+i,n:h[0],d:h[1],s:h[2],base:h[3],t:Math.round(h[3]*.9),p:h[3],hist:[]}));
+let S={alerts:[['SLA','GIG',460],['AEP','CUN',850],['COR','FLN',340],['AEP','MAD',1100],['SLA','BRC',230],['MDZ','SCL',260]].map((a,i)=>({id:'a'+i,f:a[0],t:a[1],tg:a[2],hist:[]})),
+clients:[{n:'Laura Gómez',w:'5493875551234',e:'laura.gomez@ejemplo.com',d:['GIG','FLN'],b:600},{n:'Martín Ríos',w:'5491155552222',e:'mrios@ejemplo.com',d:['CUN','PUJ'],b:1200},{n:'Familia Cruz',w:'5493515553333',e:'cruz.familia@ejemplo.com',d:['BRC','FLN','GIG'],b:500},{n:'Sofía Paz',w:'5492615554444',e:'sofia.paz@ejemplo.com',d:['MAD','SCL'],b:1300}],
+notes:[],packs:[],last:null};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function priceFor(a){const b=DST[a.t][1]*(a.f==='AEP'?1:1.12);return Math.round(b*rnd(.68,1.12)/5)*5}
+// historial inicial de 14 días
+S.alerts.forEach(a=>{for(let i=0;i<14;i++)a.hist.push(priceFor(a))});HOT.forEach(h=>{h.p=Math.round(h.base*rnd(.8,1.1))});
+const cur=a=>a.hist[a.hist.length-1],min=a=>Math.min(...a.hist),isDeal=a=>cur(a)<=a.tg;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',2200)};
+const rName=a=>`${ORI[a.f]} → ${DST[a.t][0]}`;
+
+function notify(a){S.clients.filter(c=>c.d.includes(a.t)&&c.b>=cur(a)).forEach(c=>{
+ if(S.notes.some(n=>n.a===a.id&&n.c===c.n&&n.p===cur(a)))return;
+ const h=HOT.filter(x=>x.d===a.t).sort((x,y)=>x.p-y.p)[0];
+ const msg=`Hola ${c.n.split(' ')[0]}! Encontramos una oferta: ${rName(a)} ida y vuelta a ${usd(cur(a))} por persona (antes ${usd(Math.max(...a.hist))}).${h?` Hotel sugerido: ${h.n}, ${usd(h.p)} la noche.`:''} ¿Te armo el paquete? Los precios pueden cambiar.`;
+ S.notes.unshift({id:Date.now()+Math.random(),a:a.id,c:c.n,w:c.w,e:c.e,p:cur(a),msg,t:new Date().toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}),st:'Borrador listo'})})}
+function scan(){S.alerts.forEach(a=>{a.hist.push(priceFor(a));if(a.hist.length>30)a.hist.shift();if(isDeal(a))notify(a)});
+ HOT.forEach(h=>{h.p=Math.round(h.base*rnd(.78,1.1))});S.last=new Date();render();toast('Escaneo completo')}
+
+const VIEWS=[['buscar','Buscar vuelos'],['ofertas','Ofertas'],['alertas','Alertas'],['hoteles','Hoteles'],['paquetes','Paquetes'],['clientes','Clientes'],['avisos','Avisos']];
+function route(){const h=location.hash.slice(1),v=VIEWS.some(x=>x[0]===h)?h:'buscar';
+ document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ const pend=S.notes.filter(n=>n.st!=='Enviado').length;
+ $('#nav').innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" class="${k===v?'on':''}">${l}${k==='avisos'&&pend?`<span class="badge">${pend}</span>`:''}</a>`).join('');if(v==='ofertas')draw()}
+
+const bars='<svg viewBox="0 0 100 24" preserveAspectRatio="none"><path d="M0 12H100" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M44 6l12 6-12 6z" fill="currentColor"/></svg>';
+function render(){
+ $('#last').textContent=S.last?'Último escaneo '+S.last.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):'';
+ const deals=S.alerts.filter(isDeal).sort((x,y)=>cur(x)/x.tg-cur(y)/y.tg),best=deals[0]||[...S.alerts].sort((x,y)=>cur(x)/x.tg-cur(y)/y.tg)[0];
+ const drop=Math.round((1-cur(best)/Math.max(...best.hist))*100);
+ $('#best').innerHTML=`<div class="pass"><div class="main"><span class="chip ${isDeal(best)?'':'g'}">${isDeal(best)?'Bajo el objetivo':'Más cerca del objetivo'}</span>
+ <div class="codes"><b>${best.f}</b>${bars}<b>${best.t}</b></div><div style="font-weight:600">${esc(rName(best))}</div><div class="mut">Ida y vuelta · por persona · objetivo ${usd(best.tg)}</div></div>
+ <div class="stub"><div><div class="mut">Precio</div><div class="price num">${usd(cur(best)).replace('USD ','$')}</div><div class="mut">−${drop}% vs máx.</div></div><button data-pk="${best.id}">Armar paquete</button></div></div>`;
+ $('#dealsCount').textContent=deals.length?`${deals.length} de ${S.alerts.length} rutas en oferta.`:'Ninguna ruta bajo el objetivo. Probá escanear de nuevo.';
+ $('#deals').innerHTML=deals.map(a=>{const h=HOT.filter(x=>x.d===a.t).sort((x,y)=>x.p-y.p)[0];return `<div class="card"><div class="mut">${esc(rName(a))}</div><div class="p num">${usd(cur(a))}</div><div class="mut">Objetivo ${usd(a.tg)} · mínimo ${usd(min(a))}</div>${h?`<div style="font-size:14px">Hotel desde <b class="num">${usd(h.p)}</b>/noche · ${esc(h.n)}</div>`:''}<button data-pk="${a.id}">Armar paquete</button></div>`}).join('');
+ const cs=$('#chartSel'),cv=cs.value||best.id;cs.innerHTML=S.alerts.map(a=>`<option value="${a.id}">${a.f}–${a.t}</option>`).join('');cs.value=cv;
+ $('#tAlerts').innerHTML=S.alerts.map(a=>`<tr><td><b>${a.f} → ${a.t}</b><br><span class="mut">${esc(rName(a))}</span></td><td class="r num">${usd(cur(a))}</td><td class="r num">${usd(a.tg)}</td><td class="r num">${usd(min(a))}</td><td><span class="chip ${isDeal(a)?'':'g'}">${isDeal(a)?'En oferta':'Vigilando'}</span></td><td><button class="ghost" data-del="${a.id}">Borrar</button></td></tr>`).join('');
+ const hd=$('#hotDest'),hv=hd.value;const dests=[...new Set(S.alerts.map(a=>a.t))];hd.innerHTML='<option value="">Todos los destinos</option>'+dests.map(d=>`<option value="${d}">${DST[d][0]}</option>`).join('');hd.value=hv;
+ $('#tHotels').innerHTML=HOT.filter(h=>dests.includes(h.d)&&(!hd.value||h.d===hd.value)).map(h=>`<tr><td><b>${esc(h.n)}</b></td><td>${DST[h.d][0]}</td><td>${'★'.repeat(h.s)}</td><td class="r num">${usd(h.p)}</td><td class="r num">${usd(h.t)}</td><td><span class="chip ${h.p<=h.t?'ok':'g'}">${h.p<=h.t?'Buena tarifa':'Normal'}</span></td></tr>`).join('');
+ const opt=Object.entries(DST).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+ const fa=$('#fAlert'),fv=fa.from.value,tv=fa.to.value;fa.from.innerHTML=Object.entries(ORI).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');fa.to.innerHTML=opt;if(fv)fa.from.value=fv;if(tv)fa.to.value=tv;{const cd=$('#fCli').d,sel=[...cd.selectedOptions].map(o=>o.value);cd.innerHTML=opt;[...cd.options].forEach(o=>o.selected=sel.includes(o.value))}
+ const fp=$('#fPack'),rv=fp.route.value;fp.route.innerHTML=S.alerts.map(a=>`<option value="${a.id}">${esc(rName(a))} · ${usd(cur(a))}</option>`).join('');if(rv)fp.route.value=rv;packHotels();
+ renderCli();renderNotes();renderPacks();route()}
+
+function draw(){const s=$('#chart'),a=S.alerts.find(x=>x.id===$('#chartSel').value)||S.alerts[0];if(!a||!s.clientWidth)return;
+ const W=s.clientWidth,H=s.clientHeight,p={l:W<520?8:52,r:12,t:16,b:26},v=a.hist,lo=Math.min(...v,a.tg)*.92,hi=Math.max(...v)*1.04;
+ const x=i=>p.l+i*(W-p.l-p.r)/(v.length-1),y=n=>p.t+(hi-n)*(H-p.t-p.b)/(hi-lo);const pts=v.map((n,i)=>`${x(i)},${y(n)}`).join(' ');
+ const ticks=W<520?'':[lo,(lo+hi)/2,hi].map(n=>`<text x="${p.l-8}" y="${y(n)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${Math.round(n)}</text>`).join('');
+ s.innerHTML=`<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sea)" stop-opacity=".28"/><stop offset="1" stop-color="var(--sea)" stop-opacity="0"/></linearGradient></defs>${ticks}
+ <polygon points="${x(0)},${H-p.b} ${pts} ${x(v.length-1)},${H-p.b}" fill="url(#gr)"/><line x1="${p.l}" x2="${W-p.r}" y1="${y(a.tg)}" y2="${y(a.tg)}" stroke="var(--cor)" stroke-dasharray="6 5" stroke-width="1.5"/>
+ <text x="${W-p.r}" y="${y(a.tg)-6}" text-anchor="end" font-size="12" fill="var(--cor)" font-weight="600">Objetivo ${a.tg}</text>
+ <polyline points="${pts}" fill="none" stroke="var(--sea)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(v.length-1)}" cy="${y(cur(a))}" r="5" fill="${isDeal(a)?'var(--cor)':'var(--sea)'}"/>
+ <text x="${p.l}" y="${H-6}" font-size="12" fill="var(--mut)">Hace ${v.length-1} escaneos</text><text x="${W-p.r}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mut)">Ahora · USD ${cur(a)}</text>`}
+const ro=new ResizeObserver(draw);ro.observe($('#figc'));
+
+function packHotels(){const fp=$('#fPack'),a=S.alerts.find(x=>x.id===fp.route.value),hv=fp.hotel.value;if(!a)return;
+ fp.hotel.innerHTML=HOT.filter(h=>h.d===a.t).map(h=>`<option value="${h.id}">${esc(h.n)} ${'★'.repeat(h.s)} · ${usd(h.p)}/noche</option>`).join('')||'<option value="">Sin hoteles cargados</option>';if(hv&&[...fp.hotel.options].some(o=>o.value===hv))fp.hotel.value=hv;calc()}
+function calc(){const f=$('#fPack'),a=S.alerts.find(x=>x.id===f.route.value),h=HOT.find(x=>x.id===f.hotel.value);if(!a)return;
+ const n=Math.max(1,+f.nights.value||1),px=Math.max(1,+f.pax.value||1),mk=Math.max(0,+f.mk.value||0),rooms=Math.ceil(px/2);
+ const fl=cur(a)*px,ht=h?h.p*n*rooms:0,tr=f.tr.checked?35*px:0,cost=fl+ht+tr,gain=cost*mk/100,tot=cost+gain;
+ calc.last={name:`${DST[a.t][0]} · ${n} noches · ${px} pax${h?' · '+h.n:''}`,tot,pp:tot/px,gain};
+ $('#packOut').innerHTML=`<div class="mut">Precio de venta</div><div class="price num" style="font-size:clamp(40px,7vw,60px)">${usd(tot)}</div><div class="mut" style="margin-bottom:12px">${usd(tot/px)} por persona</div>
+ <div class="row"><span>Vuelos (${px} × ${usd(cur(a))})</span><span class="num">${usd(fl)}</span></div><div class="row"><span>Hotel (${rooms} hab. × ${n} noches)</span><span class="num">${usd(ht)}</span></div>
+ <div class="row"><span>Traslados</span><span class="num">${usd(tr)}</span></div><div class="row"><span>Tu ganancia (${mk}%)</span><span class="num" style="color:var(--sea);font-weight:600">${usd(gain)}</span></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button id="savePk">Guardar paquete</button><button class="ghost" id="offerPk">Ofrecer a clientes</button></div>`}
+function renderPacks(){$('#tPacks').innerHTML=S.packs.length?S.packs.map((p,i)=>`<tr><td>${esc(p.name)}</td><td class="r num">${usd(p.tot)}</td><td class="r num">${usd(p.pp)}</td><td class="r num">${usd(p.gain)}</td><td><button class="ghost" data-dp="${i}">Quitar</button></td></tr>`).join(''):'<tr><td colspan="5" class="mut">Todavía no guardaste paquetes.</td></tr>'}
+function renderCli(){const q=($('#q').value||'').toLowerCase();
+ $('#tCli').innerHTML=S.clients.filter(c=>!q||(c.n+' '+c.d.map(d=>DST[d][0]).join(' ')).toLowerCase().includes(q)).map(c=>`<tr><td><b>${esc(c.n)}</b></td><td><span class="num">${esc(c.w||'—')}</span><br><span class="mut">${esc(c.e||'')}</span></td><td>${c.d.map(d=>DST[d][0]).join(', ')}</td><td class="r num">${usd(c.b)}</td><td><button class="ghost" data-dc="${esc(c.n)}">Borrar</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Sin resultados.</td></tr>'}
+function renderNotes(){$('#notes').innerHTML=S.notes.length?S.notes.map(n=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(n.c)}</b><span class="mut">${esc(n.t)} · <span class="chip ${n.st==='Enviado'?'ok':''}">${esc(n.st)}</span></span></div>
+ <p style="margin:4px 0">${esc(n.msg)}</p><div class="mut">WhatsApp ${esc(n.w||'—')} · ${esc(n.e||'sin email')}</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${n.w?`<a href="https://wa.me/${esc(n.w.replace(/\D/g,''))}?text=${encodeURIComponent(n.msg)}" target="_blank" rel="noopener"><button tabindex="-1">Abrir en WhatsApp</button></a>`:''}<button class="ghost" data-cp="${n.id}">Copiar para email</button><button class="ghost" data-sent="${n.id}">Marcar enviado</button></div></div>`).join(''):'<p class="mut">Sin avisos todavía. Cuando un escaneo encuentre una oferta para algún cliente, el mensaje aparece acá.</p>'}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(t.id==='scan')scan();
+ else if(d.pk){location.hash='paquetes';$('#fPack').route.value=d.pk;packHotels()}
+ else if(d.del){S.alerts=S.alerts.filter(a=>a.id!==d.del);render()}
+ else if(d.dc){S.clients=S.clients.filter(c=>c.n!==d.dc);render()}
+ else if(d.dp){S.packs.splice(+d.dp,1);renderPacks()}
+ else if(t.id==='savePk'&&calc.last){S.packs.unshift({...calc.last});renderPacks();toast('Paquete guardado')}
+ else if(t.id==='offerPk'&&calc.last){const a=S.alerts.find(x=>x.id===$('#fPack').route.value),L=calc.last;let k=0;
+  S.clients.filter(c=>c.d.includes(a.t)&&c.b>=L.pp).forEach(c=>{k++;S.notes.unshift({id:Date.now()+Math.random(),a:a.id,c:c.n,w:c.w,e:c.e,p:L.pp,t:new Date().toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}),st:'Borrador listo',msg:`Hola ${c.n.split(' ')[0]}! Te armamos un paquete a ${L.name}: ${usd(L.pp)} por persona con vuelos, hotel${$('#fPack').tr.checked?' y traslados':''}. ¿Lo reservamos? Precio sujeto a disponibilidad.`})});
+  render();toast(k?`${k} aviso(s) creados`:'Ningún cliente con ese destino y presupuesto')}
+ else if(d.cp){const n=S.notes.find(x=>String(x.id)===d.cp);navigator.clipboard.writeText(`Para: ${n.e}\nAsunto: Oferta de viaje para vos\n\n${n.msg}`).then(()=>toast('Copiado'),()=>toast('No se pudo copiar'))}
+ else if(d.sent){const n=S.notes.find(x=>String(x.id)===d.sent);n.st='Enviado';renderNotes();route()}});
+$('#fAlert').addEventListener('submit',e=>{e.preventDefault();const f=e.target,a={id:'a'+Date.now(),f:f.from.value,t:f.to.value,tg:+f.tgt.value,hist:[]};for(let i=0;i<10;i++)a.hist.push(priceFor(a));S.alerts.push(a);if(isDeal(a))notify(a);render();toast('Alerta creada')});
+$('#fCli').addEventListener('submit',e=>{e.preventDefault();const f=e.target;S.clients.push({n:f.n.value.trim(),w:f.w.value.replace(/\D/g,''),e:f.e.value.trim(),d:[...f.d.selectedOptions].map(o=>o.value),b:+f.b.value||0});f.reset();render();toast('Cliente agregado')});
+$('#fPack').addEventListener('input',e=>{if(e.target.name==='route')packHotels();else calc()});
+$('#chartSel').addEventListener('change',draw);$('#hotDest').addEventListener('change',render);$('#q').addEventListener('input',renderCli);
+addEventListener('hashchange',route);
+S.alerts.forEach(a=>{if(isDeal(a))notify(a)});render();
+// ---- Buscador (precios simulados) ----
+const CIU={BUE:['Buenos Aires',0],COR:['Córdoba',0],MDZ:['Mendoza',0],SLA:['Salta',0],ROS:['Rosario',0],TUC:['Tucumán',0],NQN:['Neuquén',0],IGR:['Iguazú',230],USH:['Ushuaia',290],BRC:['Bariloche',260],FTE:['El Calafate',300],MDQ:['Mar del Plata',150],RIO:['Río de Janeiro',520],SAO:['San Pablo',430],FLN:['Florianópolis',390],SSA:['Salvador',610],MCZ:['Maceió',640],REC:['Recife',660],CUN:['Cancún',980],PUJ:['Punta Cana',1050],MIA:['Miami',870],NYC:['Nueva York',990],ORL:['Orlando',940],MAD:['Madrid',1250],BCN:['Barcelona',1290],ROM:['Roma',1350],PAR:['París',1380],SCL:['Santiago de Chile',300],LIM:['Lima',420],CUZ:['Cusco',520],CTG:['Cartagena',690],PTY:['Panamá',650],MVD:['Montevideo',180],PDP:['Punta del Este',210],ASU:['Asunción',260],AUA:['Aruba',890]};
+Object.entries(DST).forEach(([k,v])=>{if(!CIU[k])CIU[k]=[v[0],v[1]]});
+const SEARCHES=[['BUE','RIO'],['SLA','FLN'],['COR','CUN'],['BUE','MAD'],['SLA',''],['BUE','RIO'],['MDZ','SCL']].map(x=>({o:x[0],d:x[1]}));
+$('#dlCiu').innerHTML=Object.entries(CIU).sort((a,b)=>a[1][0].localeCompare(b[1][0],'es')).map(([k,v])=>`<option value="${esc(v[0])} (${k})">`).join('');
+const resolver=t=>{t=String(t||'').trim();if(!t)return'';const m=t.match(/\(([A-Za-z]{3})\)\s*$/);if(m)return m[1].toUpperCase();
+ if(/^[A-Za-z]{3}$/.test(t)&&CIU[t.toUpperCase()])return t.toUpperCase();const n=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const f=Object.entries(CIU).find(([,v])=>n(v[0])===n(t))||Object.entries(CIU).find(([,v])=>n(v[0]).startsWith(n(t)));return f?f[0]:null};
+const hsh=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return((h>>>0)%1000)/1000};
+const domestico=c=>['BUE','COR','MDZ','SLA','ROS','TUC','NQN','IGR','USH','BRC','FTE','MDQ'].includes(c);
+function cotizar(o,d,mes,dir){const base=CIU[d][1]||(domestico(o)?180:600);const extra=o==='BUE'?1:(domestico(d)?1:1.12);
+ const r=hsh(o+d+mes),p=Math.round(base*extra*(.7+r*.45)*(dir?1.15:1)/5)*5;const dia=1+Math.floor(hsh(d+mes+o)*20),noches=5+Math.floor(r*6);
+ const ida=`${mes}-${String(dia).padStart(2,'0')}`,vd=new Date(ida+'T12:00:00');vd.setDate(vd.getDate()+noches);
+ return{o,d,p,ida,vu:vd.toISOString().slice(0,10),esc:dir?0:Math.floor(r*3),air:['AR','LA','G3','H2','JA'][Math.floor(r*5)],noches}}
+let busUlt=[];
+{const f=$('#fBus'),hoy=new Date(),sg=new Date(hoy.getFullYear(),hoy.getMonth()+1,1),ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');f.i.value=ym(sg);f.i.min=ym(hoy);f.o.value='Salta (SLA)'}
+$('#swap').addEventListener('click',()=>{const f=$('#fBus'),t=f.o.value;f.o.value=f.d.value;f.d.value=t});
+$('#fBus').addEventListener('submit',e=>{e.preventDefault();const f=e.target,o=resolver(f.o.value),d=f.d.value.trim()?resolver(f.d.value):'';
+ if(!o){$('#busEst').innerHTML='<b style="color:var(--cor)">No reconocí la ciudad de salida.</b> Elegila de la lista.';return}
+ if(d===null){$('#busEst').innerHTML='<b style="color:var(--cor)">No reconocí el destino.</b> Elegilo de la lista o dejalo vacío.';return}
+ if(o===d){$('#busEst').textContent='El origen y el destino son la misma ciudad.';return}
+ const mes=f.i.value,dir=f.dir.checked;
+ busUlt=d?[cotizar(o,d,mes,dir)]:Object.keys(CIU).filter(k=>k!==o&&CIU[k][1]).map(k=>cotizar(o,k,mes,dir)).sort((a,b)=>a.p-b.p).slice(0,12);
+ SEARCHES.unshift({o,d});renderBus(d,mes);renderHist()});
+function renderBus(d,mes){const o=busUlt[0].o;
+ $('#busEst').textContent=d?`Mejor precio de ${CIU[o][0]} a ${CIU[d][0]} en ${mes} (simulado).`:`Los ${busUlt.length} destinos más baratos desde ${CIU[o][0]} en ${mes} (simulados).`;
+ $('#busRes').innerHTML=busUlt.map((v,i)=>{const h=HOT.filter(x=>x.d===v.d).sort((a,b)=>a.p-b.p)[0];return `<div class="card"><div class="rt">${v.o}<i></i>${v.d}</div><b>${esc(CIU[v.d][0])}</b>
+ <div class="p num" style="color:var(--cor)">${usd(v.p)}</div><div class="mut">Ida y vuelta por persona · ${v.ida.slice(8)}/${v.ida.slice(5,7)} al ${v.vu.slice(8)}/${v.vu.slice(5,7)}</div>
+ <div class="mut">${v.esc?v.esc+' escala(s)':'Directo'} · ${v.air}</div>${h?`<div style="font-size:14px">Hotel desde <b class="num">${usd(h.p)}</b>/noche · ${esc(h.n)}</div>`:''}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><button class="ghost" data-al="${i}" style="flex:1">Crear alerta</button><button data-av="${i}" style="flex:1">Avisame si baja</button></div><div data-bx="${i}"></div></div>`}).join('')}
+function renderHist(){const c={};SEARCHES.forEach(s=>{const k=s.o+'|'+s.d;c[k]=(c[k]||0)+1});
+ $('#busHist').innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,n])=>{const[o,d]=k.split('|');return `<button data-hs="${k}">${esc(CIU[o]?CIU[o][0]:o)} → ${d?esc(CIU[d]?CIU[d][0]:d):'Cualquier destino'} · ${n}</button>`}).join('')}
+function asegurar(v){if(!ORI[v.o])ORI[v.o]=CIU[v.o][0];if(!DST[v.d])DST[v.d]=[CIU[v.d][0],CIU[v.d][1]||400]}
+function nuevaAlerta(v,tg){asegurar(v);if(S.alerts.some(a=>a.f===v.o&&a.t===v.d))return false;const a={id:'a'+Date.now(),f:v.o,t:v.d,tg:tg||Math.round(v.p*.9),hist:[]};for(let i=0;i<9;i++)a.hist.push(priceFor(a));a.hist.push(v.p);S.alerts.push(a);return true}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.al){const ok=nuevaAlerta(busUlt[+b.dataset.al]);render();toast(ok?'Alerta creada: la ves en Alertas':'Esa ruta ya tiene alerta')}
+ else if(b.dataset.av){const bx=document.querySelector(`[data-bx="${b.dataset.av}"]`);bx.innerHTML=bx.innerHTML?'':`<form class="int" data-fi="${b.dataset.av}"><input name="n" placeholder="Nombre" required><input name="w" placeholder="WhatsApp (5493875551234)" inputmode="tel"><input name="e" type="email" placeholder="Email (opcional)"><input name="b" type="number" min="0" placeholder="Presupuesto máx. por persona USD"><button>Quiero que me avisen</button></form>`;const x=bx.querySelector('input');if(x)x.focus()}
+ else if(b.dataset.hs){const[o,d]=b.dataset.hs.split('|'),f=$('#fBus');f.o.value=`${CIU[o][0]} (${o})`;f.d.value=d?`${CIU[d][0]} (${d})`:'';f.requestSubmit()}});
+document.addEventListener('submit',e=>{const fm=e.target.closest('form.int');if(!fm)return;e.preventDefault();const v=busUlt[+fm.dataset.fi];
+ if(!fm.w.value&&!fm.e.value){toast('Dejá un WhatsApp o un email');return}const b=+fm.b.value||0;nuevaAlerta(v,b||0);
+ const c=S.clients.find(x=>(fm.w.value&&x.w===fm.w.value.replace(/\D/g,''))||(fm.e.value&&x.e===fm.e.value.trim()));
+ if(c){if(!c.d.includes(v.d))c.d.push(v.d);if(b)c.b=b}else S.clients.push({n:fm.n.value.trim(),w:fm.w.value.replace(/\D/g,''),e:fm.e.value.trim(),d:[v.d],b:b||Math.round(v.p*1.1)});
+ render();fm.outerHTML='<p class="mut" style="background:var(--sea2);padding:10px;border-radius:10px;color:var(--ink)">¡Listo! Quedó como cliente y con alerta en esa ruta.</p>'});
+renderHist();
+
+}</script>
+</body></html>
