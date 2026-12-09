@@ -210,20 +210,13 @@ dd ul{margin:0;padding-left:20px}
 .where .map span{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;z-index:0}
 .where .map iframe{z-index:1}
 .where small{margin:0}
+.where .cvlink{justify-self:start;min-height:36px}
 @media(max-width:720px){.cgrid{grid-template-columns:minmax(0,1fr);gap:28px}.cform{padding:20px}.where .map{aspect-ratio:1}}
 </style>
 <footer class="foot band" id="contacto">
  <div class="in">
   <h2>¿Armamos algo juntos?</h2>
   <p style="max-width:56ch;margin:12px 0 0;color:var(--muted)">Si tenés un proyecto que necesita una herramienta a medida, escribime.</p>
-  <div class="r">
-   <a class="btn" href="mailto:ariasjuan.mk@gmail.com">Escribir un mail</a>
-   <span class="mail">ariasjuan.mk@gmail.com</span>
-   <a class="cvlink" href="https://wa.me/5492984326327" target="_blank" rel="noopener">WhatsApp 5492984326327</a>
-   <a class="cvlink" href="https://www.linkedin.com/in/juan-sim%C3%B3n-arias-/" target="_blank" rel="noopener">LinkedIn</a>
-   <a class="cvlink" href="CV-Juan-Simon-Arias.pdf" download="CV-Juan-Simon-Arias.pdf">Descargar mi CV</a>
-   <button id="copy" type="button">Copiar mail</button>
-  </div>
   <div class="cgrid">
    <form class="cform" id="cform" novalidate>
     <h3>Dejame tu mensaje</h3>
@@ -241,6 +234,8 @@ dd ul{margin:0;padding-left:20px}
     <p class="pin"><i></i>San Carlos de Bariloche, Río Negro, Argentina</p>
     <div class="map"><span>Mapa de Bariloche</span><iframe title="Mapa de San Carlos de Bariloche" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-71.42%2C-41.19%2C-71.20%2C-41.08&amp;layer=mapnik&amp;marker=-41.1335%2C-71.3103"></iframe></div>
     <a class="cvlink" href="https://www.openstreetmap.org/?mlat=-41.1335&amp;mlon=-71.3103#map=12/-41.1335/-71.3103" target="_blank" rel="noopener">Ver en el mapa</a>
+    <a class="cvlink" href="https://www.linkedin.com/in/juan-sim%C3%B3n-arias-/" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="cvlink" href="CV-Juan-Simon-Arias.pdf" download="CV-Juan-Simon-Arias.pdf">Descargar mi CV</a>
    </div>
   </div>
   <small>Juan Simón Arias, 2026</small>
@@ -301,7 +296,7 @@ if(!n||!m){er.textContent=!n?"Escribí tu nombre.":"Escribí tu mensaje.";(!n?f.
 const txt="Hola Juan, soy "+n+(c?" ("+c+")":"")+".\n\n"+m;
 const url=via==="wa"?"https://wa.me/5492984326327?text="+encodeURIComponent(txt):"mailto:ariasjuan.mk@gmail.com?subject="+encodeURIComponent("Contacto desde tu portfolio: "+n)+"&body="+encodeURIComponent(txt);
 const a=document.createElement("a");a.href=url;if(via==="wa"){a.target="_blank";a.rel="noopener"}document.body.appendChild(a);a.click();a.remove();});}
-document.getElementById("copy").addEventListener("click",async e=>{try{await navigator.clipboard.writeText("ariasjuan.mk@gmail.com");e.target.textContent="Copiado"}catch(_){e.target.textContent="Copialo a mano"}});
+
 }
 </script>
 </body>
