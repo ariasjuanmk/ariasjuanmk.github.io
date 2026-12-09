@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script>if(!window.claude){window.claude={use:async n=>n==="downloads"?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}}:null}}</script>
+<head><script>if(!window.claude){window.claude={use:async n=>n==="downloads"?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}}:null}}</script><style>#online{display:none!important}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Descifrador de programas PLC</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<title>Descifrador PLC en línea</title>
 <style>
 /* VOICE: herramienta de taller, directa, en castellano de planta.
    IDEA: el programa se lee y se ejecuta como en el modo online de TIA: rieles y redes que conducen en verde.
@@ -15,7 +13,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14181f,#e8ebf0);--mute:light-dark(#5b6472,#9aa3b2);--line:light-dark(#e3e6ec,#262c36);--panel:light-dark(#f6f7f9,#151a21);--ok:#00a05a;--okbg:light-dark(#e3f6ec,#0d2a1d);--blue:light-dark(#0a5cff,#5b8cff);--red:light-dark(#d81f18,#ff5a52);--amber:#ffb400}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
 code,pre,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
@@ -106,6 +104,12 @@ textarea.code{font-family:"IBM Plex Mono",monospace;min-height:280px;white-space
 .dot{width:10px;height:10px;border-radius:50%;background:var(--mute)}
 .run .dot{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent)}
 .simhead .sp{flex:1}
+.ver{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg)}
+.ver button{min-height:32px;border:0;background:none;padding:0 12px;font-size:13px;font-weight:700;border-radius:999px;color:var(--mute)}
+.ver button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ver button[data-ver=despues][aria-pressed=true]{background:var(--ok);color:#fff}
+.desp .rung{border-left-color:var(--ok);background:var(--okbg)}
+.forz{font:700 12.5px "IBM Plex Mono",monospace;background:var(--amber);color:#3a2800;padding:4px 10px;border-radius:6px}
 .simhead button{min-height:38px;padding:0 14px;font-size:14px}
 .simhint{font-size:14px;color:var(--mute);padding:8px 14px 0;margin:0}
 .simbody{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0}
@@ -124,11 +128,28 @@ textarea.code{font-family:"IBM Plex Mono",monospace;min-height:280px;white-space
 .sw.on{background:var(--ok);color:#fff;border-color:var(--ok)}
 .frz{font-size:12px;color:var(--mute);display:flex;gap:4px;align-items:center}
 .frz input{width:16px;height:16px;accent-color:var(--red)}
+.params{border:1px solid var(--ok);border-radius:12px;padding:10px 12px;background:var(--okbg);display:grid;gap:8px}
+.params h4{color:var(--ok)!important}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:14px}
+.prow b{font:700 15px "IBM Plex Mono",monospace}
+.prow input{grid-column:1/-1;width:100%;accent-color:var(--ok)}
+.pstat{font-size:13.5px}
+.pstat strong{font-size:18px}
+.pwarn{color:var(--red);font-size:13px;font-weight:600}
 .lamps{display:flex;flex-wrap:wrap;gap:6px}
 .lamp{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;font-size:12.5px}
 .lamp i{width:12px;height:12px;border-radius:50%;background:var(--line)}
 .lamp.on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .lamp b{font:600 12px "IBM Plex Mono",monospace}
+.banner{margin:10px 14px 0;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;display:grid;gap:2px}
+.banner small{font-weight:400;opacity:.85}
+.banner.ok{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+.banner.bad{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);border:1px solid var(--red)}
+.banner.warn{background:color-mix(in srgb,var(--amber) 16%,transparent);color:light-dark(#7a5300,var(--amber));border:1px solid var(--amber)}
+.seg{display:block;margin-top:4px;font-size:12.5px;font-weight:600}
+.banner.info{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.ins.ro{opacity:.55;pointer-events:none}
+.online-on #online{background:var(--red);color:#fff}
 @media(max-width:700px){.simbody{grid-template-columns:1fr}.mim{border-right:0;border-bottom:1px solid var(--line);min-height:0}}
 </style>
 <section class="out" aria-label="Resultado">
@@ -140,16 +161,21 @@ textarea.code{font-family:"IBM Plex Mono",monospace;min-height:280px;white-space
 
   <div class="sim" id="sim">
     <div class="simhead">
-      <h3><span class="dot"></span>Simulación en vivo</h3>
+      <h3><span class="dot"></span><span id="simtit">Simulación en vivo</span></h3>
+      <span class="ver hide" id="ver" role="group" aria-label="Versión del programa"><button type="button" data-ver="orig" aria-pressed="true">Original</button><button type="button" data-ver="despues" aria-pressed="false">Corregido</button></span>
       <span class="sp"></span>
+      <span class="forz hide" id="forzLed" title="Hay señales forzadas: la simulación no refleja el proceso en esas señales"></span>
       <span class="status mono" id="scan"></span>
+      <button class="btn" id="online">Conectar al PLC</button>
       <button class="btn alt" id="pausa">Pausar</button>
       <button class="btn alt" id="reini">Reiniciar</button>
     </div>
+    <div class="banner hide" id="banner" role="status"></div>
     <p class="simhint" id="simhint"></p>
     <div class="simbody">
       <div class="mim" id="mim"></div>
       <div class="io">
+        <div class="params hide" id="params"></div>
         <div><h4>Entradas (clic para cambiar; tildá "forzar" para fijar una señal)</h4><div class="ins" id="ins"></div></div>
         <div><h4>Salidas</h4><div class="lamps" id="outs"></div></div>
         <div><h4>Marcas y temporizadores</h4><div class="lamps" id="mks"></div></div>
@@ -180,6 +206,22 @@ textarea.code{font-family:"IBM Plex Mono",monospace;min-height:280px;white-space
 .gap{flex:1 0 20px}
 .outs{display:flex;flex-direction:column;gap:6px}
 .why{font-size:14px;color:var(--red);margin:0;min-height:1.4em}
+.why.gris{color:var(--mute)}
+.chainbtn.gris{border-color:var(--line);color:var(--mute)}
+.whyrow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.chainbtn{min-height:34px;padding:0 12px;font-size:13px;font-weight:600;border:1px solid var(--red);color:var(--red);background:var(--bg);border-radius:999px}
+.chain{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);font-size:14px}
+.chain p{margin:0 0 6px;color:var(--mute);font-size:13px}
+.chain ul{list-style:none;margin:4px 0 0;padding-left:16px;border-left:2px solid var(--line)}
+.chain>ul{padding-left:0;border:0}
+.chain li{margin:6px 0}
+.chain b{font-family:"IBM Plex Mono",monospace;font-size:13px}
+.chain .q{color:var(--mute)}
+.chain .raiz{color:var(--red);font-weight:600}
+.chain .hoja{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--amber) 25%,transparent);margin-left:4px}
+.orig{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle}
+.orig.calc{background:var(--okbg);color:var(--ok)}
+.orig.ia{background:color-mix(in srgb,var(--amber) 25%,transparent);color:light-dark(#8a6100,var(--amber))}
 .why.okk{color:var(--ok)}
 </style>
   <nav class="tabs" role="tablist">
@@ -240,11 +282,12 @@ td code{font-weight:600}
     </div>
   </div>
   <div id="p-fix" role="tabpanel" class="hide">
-    <div class="bar"><p id="fixnote">Programa reescrito en SCL para TIA Portal, con comentarios y los hallazgos corregidos. Es un borrador: compilalo y probalo antes de usarlo.</p><button class="btn" id="genfix">Generar versión corregida</button><button class="btn alt" id="cpFix">Copiar</button></div>
+    <div class="bar"><p id="fixnote">Programa reescrito en SCL para TIA Portal, con comentarios y los hallazgos corregidos. Es un borrador: compilalo y probalo antes de usarlo. En los ejemplos podés simularlo con el botón «Corregido» de la simulación.</p><button class="btn" id="genfix">Generar versión corregida</button><button class="btn alt" id="cpFix">Copiar</button></div>
     <pre class="code-out" id="fixcode"></pre>
   </div>
   <div id="p-exp" role="tabpanel" class="hide">
     <div class="bar"><p>Documentación para el legajo de la máquina: resumen, redes, variables con referencias cruzadas, secuencia y hallazgos.</p><button class="btn" id="dl">Descargar (.md)</button><button class="btn alt" id="cpDoc">Copiar</button></div>
+    <div class="bar"><p>Para usar en el modo en línea un programa analizado en claude.ai: exportá el análisis allá e importalo acá.</p><button class="btn alt" id="expJson">Exportar análisis (.json)</button><button class="btn alt" id="impJson">Importar análisis</button><input type="file" id="impFile" accept=".json,application/json" class="hide"></div>
     <pre class="code-out docprev" id="doc"></pre>
   </div>
 </section>
@@ -419,13 +462,16 @@ BEGIN
       "EV_EMPUJADOR" := FALSE;
    END_IF;
 
-   // CORREGIDO: si en 2 s no llega adelante, falla y retrocede.
+   // VALIDAR EN CAMPO: si en 2 s no llega adelante, falla y retrocede.
    #tEmpujador(IN := "EV_EMPUJADOR", PT := T#2S);
    IF #tEmpujador.Q THEN
       "FALLA_EMPUJADOR" := TRUE;
       "EV_EMPUJADOR" := FALSE;
    END_IF;
-   // PENDIENTE: definir el pulsador de rearme de la falla.
+   // VALIDAR EN CAMPO: rearme provisorio con el pulsador de lote retirado.
+   IF "PB_LOTE_RETIRADO" THEN
+      "FALLA_EMPUJADOR" := FALSE;
+   END_IF;
 
    // --- Motor de la cinta ---
    // CORREGIDO: solo arranca con el empujador atrás (I0.5).
@@ -565,7 +611,7 @@ BEGIN
    #arranque := "PB_MARCHA" AND NOT #memMarcha;
    #memMarcha := "PB_MARCHA";
 
-   // CORREGIDO: la parada frena los avances y se queda en el paso actual
+   // VALIDAR EN CAMPO: la parada frena los avances y se queda en el paso actual
    IF "PB_PARADA" AND NOT "FALLA_SECUENCIA" THEN
       CASE "PASO_SECUENCIA" OF
          0: // Reposo
@@ -585,7 +631,7 @@ BEGIN
       END_CASE;
    END_IF;
 
-   // CORREGIDO: watchdog de 5 s por paso (no corre en reposo)
+   // VALIDAR EN CAMPO: watchdog de 5 s por paso (no corre en reposo)
    IF "PASO_SECUENCIA" <> #pasoAnt THEN
       #tWatchdog(IN := FALSE, PT := T#5S);
       #pasoAnt := "PASO_SECUENCIA";
@@ -700,13 +746,17 @@ BEGIN
    #rNivel := INT_TO_REAL("LT_TANQUE_RAW") * 100.0 / 27648.0;
 
    // --- Marcha / parada con autoenclavamiento ---
-   // CORREGIDO: una falla de bomba ya no tumba todo el sistema.
+   // VALIDAR EN CAMPO: una falla de bomba ya no tumba todo el sistema.
    "SIST_AUTO" := ("PB_MARCHA" OR "SIST_AUTO") AND "PB_PARADA";
 
-   // --- Nivel bajo con histéresis: para en 30 %, rearranca en 40 % ---
-   IF #rNivel < 30.0 THEN
+   // --- CORREGIDO: nivel bajo con histéresis entre dos consignas ---
+   // VALIDAR EN CAMPO: valores de PARAR_EN / ARRANCAR_EN (en %). Un margen
+   // chico da muchos arranques por hora; uno grande deja menos lugar libre
+   // en el tanque. PARAR_EN no puede ser menor que el nivel mínimo de
+   // aspiración de la bomba. Propuesta inicial: 30 % / 40 %.
+   IF #rNivel < "PARAR_EN" THEN
       "NIVEL_BAJO" := TRUE;
-   ELSIF #rNivel > 40.0 THEN
+   ELSIF #rNivel > "ARRANCAR_EN" THEN
       "NIVEL_BAJO" := FALSE;
    END_IF;
 
@@ -727,7 +777,7 @@ BEGIN
    END_IF;
    #memNivelBajo := "NIVEL_BAJO";
 
-   // CORREGIDO: si la bomba elegida no está disponible, pasa a la otra.
+   // VALIDAR EN CAMPO: si la bomba elegida no está disponible, pasa a la otra.
    IF "SEL_BOMBA2" AND NOT #b2Disp AND #b1Disp THEN
       "SEL_BOMBA2" := FALSE;
    ELSIF NOT "SEL_BOMBA2" AND NOT #b1Disp AND #b2Disp THEN
@@ -753,7 +803,7 @@ BEGIN
    // PENDIENTE: sumar un interruptor de nivel muy alto cableado aparte (LSHH).
    "XV_LLENADO" := "SIST_AUTO" AND NOT "NIVEL_ALTO";
 
-   // --- Baliza: CORREGIDO, solo fallas, intermitente a 1 Hz ---
+   // --- Baliza: VALIDAR EN CAMPO, solo fallas, intermitente a 1 Hz ---
    "BALIZA_ALARMA" := ("FALLA_SECO_B1" OR "FALLA_SECO_B2"
                        OR NOT "TERM_B1_OK" OR NOT "TERM_B2_OK")
                       AND "CLK_1HZ";
@@ -854,10 +904,180 @@ const EJEMPLO = {
  corregido:EJEMPLO_FIX
 };
 
+const LEYENDA_SCL = `// -------------------------------------------------------------------
+// MARCAS:  CORREGIDO        = arreglo de lógica con efecto claro (igual probarlo)
+//          VALIDAR EN CAMPO = cambia cómo se comporta la máquina (alarmas,
+//                             paradas, tiempos): decidirlo con el responsable
+//          PENDIENTE        = falta hardware o una decisión del técnico
+// NO APLICA a funciones de seguridad (paradas de emergencia, SIS,
+// enclavamientos de seguridad): esas se diseñan y validan con su propia
+// norma y procedimiento, nunca con esta herramienta.
+// -------------------------------------------------------------------
+`;
+const conLeyenda = s => !s ? s : (s.includes("MARCAS:") ? s : LEYENDA_SCL + s);
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EJEMPLOS = [EJEMPLO, ...(window.EX_EXTRA||[])];
+{
+/* ===== Versiones corregidas de los ejemplos (para simular "después") ===== */
+const R = (n, titulo, explicacion, contactos, salidas, logica) => ({n, titulo, explicacion, contactos, salidas, logica});
+const c = (tag, nombre, tipo = "NA") => ({tag, nombre, tipo});
+
+EJEMPLOS[0].despues = {
+ parametros: [
+  {tag:"P_PARAR", nombre:"Parar la bomba en", valor:30, min:10, max:80, escala:276.48},
+  {tag:"P_ARRANCAR", nombre:"Arrancar la bomba en", valor:40, min:15, max:90, escala:276.48}
+ ],
+ contarArranques: ["Q4.0","Q4.1"],
+ pista: "VERSIÓN CORREGIDA. Pulsá MARCHA: la bomba para en la consigna «parar» y no rearranca hasta «arrancar» (ajustalas arriba y mirá cuántos arranques hace), y cambia de bomba en cada ciclo. Forzá el flujostato en 0: a los 10 s falla la bomba en marcha, pasa sola a la otra y la baliza parpadea. Abrí un térmico: ahora sí hay alarma.",
+ variables: [
+  {original:"M12.5", nombre:"FALLA_SECO_B1", tipo:"Bool", comentario:"Falla por marcha en seco de la bomba 1", confianza:"alta"},
+  {original:"M12.6", nombre:"FALLA_SECO_B2", tipo:"Bool", comentario:"Falla por marcha en seco de la bomba 2", confianza:"alta"},
+  {original:"M30.0", nombre:"B1_DISPONIBLE", tipo:"Bool", comentario:"Bomba 1 sin falla y con térmico sano", confianza:"alta"},
+  {original:"M30.1", nombre:"B2_DISPONIBLE", tipo:"Bool", comentario:"Bomba 2 sin falla y con térmico sano", confianza:"alta"},
+  {original:"T6", nombre:"T_SECO_B2", tipo:"Timer", comentario:"Retardo de 10 s de marcha en seco, bomba 2", confianza:"alta"},
+  {original:"P_PARAR", nombre:"PARAR_EN", tipo:"Int", comentario:"Consigna: nivel de parada de bombas (cuentas 0–27648)", confianza:"alta"},
+  {original:"P_ARRANCAR", nombre:"ARRANCAR_EN", tipo:"Int", comentario:"Consigna: nivel de arranque de bombas (cuentas 0–27648)", confianza:"alta"}
+ ],
+ redes: [
+  R(1, "Marcha y parada (CORREGIDO)", "Una falla de bomba ya no tumba el sistema: la parada solo la hace el pulsador.",
+    [c("I0.0","Marcha"), c("M10.0","Autoenclavamiento","PARALELO"), c("I0.1","Parada (NC)")], [c("M10.0","Sistema en auto","BOBINA")],
+    [{dest:"M10.0", op:"=", expr:"(I0.0 OR M10.0) AND I0.1"}]),
+  R(2, "Niveles con histéresis (CORREGIDO)", "La bomba para cuando el nivel baja de la consigna «parar» y no vuelve a arrancar hasta superar «arrancar» (ajustables arriba). Nivel alto: se activa sobre 80 % y se borra bajo 70 %.",
+    [c("PIW256 < P_PARAR","< parar","CMP"), c("PIW256 > P_ARRANCAR","> arrancar","CMP"), c("PIW256 > 22118","> 80 %","CMP"), c("PIW256 < 19354","< 70 %","CMP")],
+    [c("M12.0","Nivel bajo","SET"), c("M12.0","Nivel bajo","RESET"), c("M12.1","Nivel alto","SET"), c("M12.1","Nivel alto","RESET")],
+    [{dest:"M12.0", op:"S", expr:"PIW256 < P_PARAR"}, {dest:"M12.0", op:"R", expr:"PIW256 > P_ARRANCAR"},
+     {dest:"M12.1", op:"S", expr:"PIW256 > 22118"}, {dest:"M12.1", op:"R", expr:"PIW256 < 19354"}]),
+  R(3, "Disponibilidad de bombas", "Cada bomba está disponible si su térmico está sano y no tiene falla de marcha en seco.",
+    [c("I0.4","Térmico B1 OK"), c("M12.5","Falla seco B1","NC"), c("I0.5","Térmico B2 OK"), c("M12.6","Falla seco B2","NC")],
+    [c("M30.0","B1 disponible","BOBINA"), c("M30.1","B2 disponible","BOBINA")],
+    [{dest:"M30.0", op:"=", expr:"I0.4 AND NOT M12.5"}, {dest:"M30.1", op:"=", expr:"I0.5 AND NOT M12.6"}]),
+  R(4, "Alternancia", "Igual que antes: cambia de bomba en cada flanco de nivel bajo.",
+    [c("M12.0","Nivel bajo"), c("M20.0","Memoria de flanco","FLANCO")], [c("M20.2","Pulso de cambio","BOBINA"), c("M20.1","Selección (XOR)","BOBINA")],
+    [{dest:"M20.2", op:"P", expr:"M12.0", mem:"M20.0"}, {dest:"M20.1", op:"=", expr:"M20.2 XOR M20.1"}]),
+  R(5, "Pase a la bomba disponible (VALIDAR EN CAMPO)", "Si la bomba elegida no está disponible y la otra sí, la selección pasa a la otra.",
+    [c("M20.1","Selección B2","NC"), c("M30.0","B1 disponible","NC"), c("M30.1","B2 disponible")],
+    [c("M20.1","Selección B2","SET"), c("M20.1","Selección B2","RESET")],
+    [{dest:"M20.1", op:"S", expr:"NOT M20.1 AND NOT M30.0 AND M30.1"}, {dest:"M20.1", op:"R", expr:"M20.1 AND NOT M30.1 AND M30.0"}]),
+  R(6, "Marcha de bombas", "Cada bomba marcha si hay pedido, está disponible y está seleccionada.",
+    [c("M10.0","Sistema en auto"), c("M12.0","Nivel bajo","NC"), c("M30.0","B1 disponible"), c("M20.1","Selección B2","NC")],
+    [c("Q4.0","Marcha B1","BOBINA"), c("Q4.1","Marcha B2","BOBINA")],
+    [{dest:"Q4.0", op:"=", expr:"M10.0 AND NOT M12.0 AND M30.0 AND NOT M20.1"}, {dest:"Q4.1", op:"=", expr:"M10.0 AND NOT M12.0 AND M30.1 AND M20.1"}]),
+  R(7, "Marcha en seco por bomba (CORREGIDO)", "Un temporizador por bomba: la falla queda en la bomba que marchó en seco, no en todo el sistema. Se borran con el rearme.",
+    [c("Q4.0","Marcha B1"), c("I0.6","Flujostato","NC"), c("T5","10 s","TIMER"), c("T6","10 s B2","TIMER")],
+    [c("M12.5","Falla seco B1","SET"), c("M12.6","Falla seco B2","SET"), c("M12.5","Rearme (I0.2)","RESET")],
+    [{dest:"T5", op:"TON", expr:"Q4.0 AND NOT I0.6", ms:10000}, {dest:"T6", op:"TON", expr:"Q4.1 AND NOT I0.6", ms:10000},
+     {dest:"M12.5", op:"S", expr:"T5"}, {dest:"M12.6", op:"S", expr:"T6"},
+     {dest:"M12.5", op:"R", expr:"I0.2"}, {dest:"M12.6", op:"R", expr:"I0.2"}]),
+  R(8, "Válvula de llenado", "Abre con el sistema en auto y sin nivel alto (ahora con histéresis).",
+    [c("M10.0","Sistema en auto"), c("M12.1","Nivel alto","NC")], [c("Q4.2","Válvula llenado","BOBINA")],
+    [{dest:"Q4.2", op:"=", expr:"M10.0 AND NOT M12.1"}]),
+  R(9, "Baliza solo para fallas (VALIDAR EN CAMPO)", "Parpadea con cualquier falla de bomba o térmico abierto. El nivel alto ya no la prende.",
+    [c("M12.5","Falla seco B1"), c("M12.6","Falla seco B2","PARALELO"), c("I0.4","Térmico B1","NC"), c("M0.5","Ciclo 1 Hz")],
+    [c("Q4.3","Baliza","BOBINA")],
+    [{dest:"Q4.3", op:"=", expr:"(M12.5 OR M12.6 OR NOT I0.4 OR NOT I0.5) AND M0.5"}])
+ ]
+};
+
+EJEMPLOS[1].despues = {
+ pista: "VERSIÓN CORREGIDA. Pulsá MARCHA: el contador suma 1 por caja y el lote se completa con 6. Después forzá I0.4 (empujador adelante) en 0: a los 2 s salta la falla del empujador, el cilindro vuelve y la línea se detiene con la falla marcada (M2.0).",
+ variables: [
+  {original:"M3.0", nombre:"PULSO_CAJA", tipo:"Bool", comentario:"Pulso de un ciclo por cada caja nueva", confianza:"alta"},
+  {original:"M3.1", nombre:"FC_ENTRADA_MEM", tipo:"Bool", comentario:"Memoria de flanco de la fotocélula", confianza:"alta"},
+  {original:"M2.0", nombre:"FALLA_EMPUJADOR", tipo:"Bool", comentario:"El empujador no llegó adelante en 2 s", confianza:"alta"},
+  {original:"T1", nombre:"T_EMPUJADOR", tipo:"Timer", comentario:"Supervisión de 2 s del empujador", confianza:"alta"}
+ ],
+ redes: [
+  R(1, "Marcha de la línea", "Se cae con la parada o con la falla del empujador.",
+    [c("I0.0","Marcha"), c("M0.0","Autoenclavamiento","PARALELO"), c("I0.1","Parada (NC)"), c("M2.0","Falla empujador","NC")], [c("M0.0","Línea en marcha","BOBINA")],
+    [{dest:"M0.0", op:"=", expr:"(I0.0 OR M0.0) AND I0.1 AND NOT M2.0"}]),
+  R(2, "Motor de la cinta (CORREGIDO)", "Ahora exige el empujador atrás (I0.5) para arrancar.",
+    [c("M0.0","Línea en marcha"), c("Q0.1","Empujador","NC"), c("I0.5","Empujador atrás"), c("M1.0","Lote completo","NC")], [c("Q0.0","Motor cinta","BOBINA")],
+    [{dest:"Q0.0", op:"=", expr:"M0.0 AND NOT Q0.1 AND I0.5 AND NOT M1.0"}]),
+  R(3, "Conteo por flanco (CORREGIDO)", "Un pulso por caja: el contador suma una sola vez aunque la caja tape la fotocélula varios ciclos.",
+    [c("I0.2","Fotocélula entrada"), c("M3.1","Memoria de flanco","FLANCO"), c("M0.0","Línea en marcha")],
+    [c("M3.0","Pulso caja","BOBINA"), c("MW10","MW10 := MW10 + 1","MOVE")],
+    [{dest:"M3.0", op:"P", expr:"I0.2", mem:"M3.1"}, {dest:"MW10", op:"MOVE", expr:"MW10 + 1", si:"M3.0 AND M0.0"}]),
+  R(4, "Lote completo", "Con 6 cajas contadas.", [c("MW10 >= 6","6 cajas","CMP")], [c("M1.0","Lote completo","BOBINA")],
+    [{dest:"M1.0", op:"=", expr:"MW10 >= 6"}]),
+  R(5, "Lámpara de lote completo", "Igual que antes.", [c("M1.0","Lote completo")], [c("Q0.2","Lámpara lote","BOBINA")],
+    [{dest:"Q0.2", op:"=", expr:"M1.0"}]),
+  R(6, "Empujador", "Solo empuja si el cilindro está atrás.",
+    [c("I0.3","Fotocélula empujador"), c("M0.0","Línea en marcha"), c("I0.5","Empujador atrás")], [c("Q0.1","Empujador","SET"), c("Q0.1","Reset con I0.4","RESET")],
+    [{dest:"Q0.1", op:"S", expr:"I0.3 AND M0.0 AND I0.5"}, {dest:"Q0.1", op:"R", expr:"I0.4"}]),
+  R(7, "Supervisión del empujador (VALIDAR EN CAMPO)", "Si en 2 s no llega adelante: falla, el cilindro vuelve y la línea para. Rearme provisorio con «lote retirado».",
+    [c("Q0.1","Empujador"), c("T1","2 s","TIMER")], [c("M2.0","Falla empujador","SET"), c("Q0.1","Retroceso","RESET"), c("M2.0","Rearme (I0.6)","RESET")],
+    [{dest:"T1", op:"TON", expr:"Q0.1", ms:2000}, {dest:"M2.0", op:"S", expr:"T1"}, {dest:"Q0.1", op:"R", expr:"T1"}, {dest:"M2.0", op:"R", expr:"I0.6"}]),
+  R(8, "Reinicio del lote", "Igual que antes.", [c("I0.6","Lote retirado")], [c("MW10","MW10 := 0","MOVE")],
+    [{dest:"MW10", op:"MOVE", expr:"0", si:"I0.6"}])
+ ]
+};
+
+EJEMPLOS[2].despues = {
+ pista: "VERSIÓN CORREGIDA. Pulsá MARCHA: un ciclo y se detiene (ya no repite solo). Mantené PARAR en medio del ciclo: la secuencia se queda quieta. Forzá el vacuostato (Tag_11) en 0: a los 5 s salta la falla de secuencia y queda guardado en qué paso se trabó.",
+ variables: [
+  {original:"M5.0", nombre:"PULSO_MARCHA", tipo:"Bool", comentario:"Flanco del pulsador de marcha", confianza:"alta"},
+  {original:"M5.1", nombre:"MARCHA_MEM", tipo:"Bool", comentario:"Memoria de flanco de marcha", confianza:"alta"},
+  {original:"M6.0", nombre:"FALLA_SECUENCIA", tipo:"Bool", comentario:"Un paso tardó más de 5 s", confianza:"alta"},
+  {original:"MW12", nombre:"PASO_ANTERIOR", tipo:"Int", comentario:"Paso del ciclo anterior (para el watchdog)", confianza:"alta"},
+  {original:"MW14", nombre:"PASO_FALLA", tipo:"Int", comentario:"Paso en el que se trabó la secuencia", confianza:"alta"},
+  {original:"T1", nombre:"T_WATCHDOG", tipo:"Timer", comentario:"Tiempo máximo por paso (5 s)", confianza:"alta"}
+ ],
+ redes: [
+  R(1, "Flanco de marcha (CORREGIDO)", "La secuencia arranca con el flanco de marcha: mantener apretado no repite ciclos.",
+    [c("Tag_1","Marcha"), c("M5.1","Memoria de flanco","FLANCO")], [c("M5.0","Pulso marcha","BOBINA")],
+    [{dest:"M5.0", op:"P", expr:"Tag_1", mem:"M5.1"}]),
+  R(2, "Paso 0 → 1", "Con el pulso de marcha, reposo, parada sin pulsar y sin falla.",
+    [c("Tag_10 = 0","Paso 0","CMP"), c("M5.0","Pulso marcha"), c("Tag_3","A atrás"), c("Tag_5","B arriba"), c("Tag_2","Parada (NC)"), c("M6.0","Falla","NC")],
+    [c("Tag_10 = 1","Paso := 1","MOVE")], [{dest:"Tag_10", op:"MOVE", expr:"1", si:"Tag_10 == 0 AND M5.0 AND Tag_3 AND Tag_5 AND Tag_2 AND NOT M6.0"}]),
+  R(3, "Paso 1 → 2 (VALIDAR EN CAMPO: con parada)", "Avanza con A adelante, si no se pulsa parada y no hay falla.",
+    [c("Tag_10 = 1","Paso 1","CMP"), c("Tag_4","A adelante"), c("Tag_2","Parada (NC)"), c("M6.0","Falla","NC")],
+    [c("Tag_10 = 2","Paso := 2","MOVE")], [{dest:"Tag_10", op:"MOVE", expr:"2", si:"Tag_10 == 1 AND Tag_4 AND Tag_2 AND NOT M6.0"}]),
+  R(4, "Paso 2 → 3", "Avanza con B abajo.",
+    [c("Tag_10 = 2","Paso 2","CMP"), c("Tag_6","B abajo"), c("Tag_2","Parada (NC)"), c("M6.0","Falla","NC")],
+    [c("Tag_10 = 3","Paso := 3","MOVE")], [{dest:"Tag_10", op:"MOVE", expr:"3", si:"Tag_10 == 2 AND Tag_6 AND Tag_2 AND NOT M6.0"}]),
+  R(5, "Paso 3 → 4", "Avanza con vacío confirmado.",
+    [c("Tag_10 = 3","Paso 3","CMP"), c("Tag_11","Vacuostato"), c("Tag_2","Parada (NC)"), c("M6.0","Falla","NC")],
+    [c("Tag_10 = 4","Paso := 4","MOVE")], [{dest:"Tag_10", op:"MOVE", expr:"4", si:"Tag_10 == 3 AND Tag_11 AND Tag_2 AND NOT M6.0"}]),
+  R(6, "Paso 4 → 5", "Avanza con B arriba.",
+    [c("Tag_10 = 4","Paso 4","CMP"), c("Tag_5","B arriba"), c("Tag_2","Parada (NC)"), c("M6.0","Falla","NC")],
+    [c("Tag_10 = 5","Paso := 5","MOVE")], [{dest:"Tag_10", op:"MOVE", expr:"5", si:"Tag_10 == 4 AND Tag_5 AND Tag_2 AND NOT M6.0"}]),
+  R(7, "Paso 5 → 0", "Fin de ciclo con A atrás.",
+    [c("Tag_10 = 5","Paso 5","CMP"), c("Tag_3","A atrás"), c("Tag_2","Parada (NC)"), c("M6.0","Falla","NC")],
+    [c("Tag_10 = 0","Paso := 0","MOVE")], [{dest:"Tag_10", op:"MOVE", expr:"0", si:"Tag_10 == 5 AND Tag_3 AND Tag_2 AND NOT M6.0"}]),
+  R(8, "Watchdog por paso (VALIDAR EN CAMPO)", "Si un paso dura más de 5 s, falla de secuencia y se guarda el paso trabado.",
+    [c("Tag_10 <> 0","Fuera de reposo","CMP"), c("Tag_10 == MW12","Mismo paso","CMP"), c("T1","5 s","TIMER")],
+    [c("M6.0","Falla secuencia","SET"), c("MW14","Paso trabado","MOVE"), c("MW12","Paso anterior","MOVE")],
+    [{dest:"T1", op:"TON", expr:"Tag_10 <> 0 AND Tag_10 == MW12", ms:5000}, {dest:"M6.0", op:"S", expr:"T1"},
+     {dest:"MW14", op:"MOVE", expr:"Tag_10", si:"T1 AND MW14 == 0"}, {dest:"MW12", op:"MOVE", expr:"Tag_10"}]),
+  R(9, "Cilindro A", "Igual que antes.", [c("Tag_10 >= 1","Paso ≥ 1","CMP"), c("Tag_10 <= 4","Paso ≤ 4","CMP")], [c("Tag_7","EV cilindro A","BOBINA")],
+    [{dest:"Tag_7", op:"=", expr:"Tag_10 >= 1 AND Tag_10 <= 4"}]),
+  R(10, "Cilindro B", "Igual que antes.", [c("Tag_10 = 2","Paso 2","CMP"), c("Tag_10 = 3","Paso 3","PARALELO")], [c("Tag_8","EV cilindro B","BOBINA")],
+    [{dest:"Tag_8", op:"=", expr:"Tag_10 == 2 OR Tag_10 == 3"}]),
+  R(11, "Ventosa", "Igual que antes.", [c("Tag_10 >= 3","Paso ≥ 3","CMP")], [c("Tag_9","Ventosa","BOBINA")],
+    [{dest:"Tag_9", op:"=", expr:"Tag_10 >= 3"}])
+ ]
+};
+
+}
 let A = EJEMPLO, progTexto = EJEMPLO_PROG, chat = [], adjuntos = [], esEjemplo = true;
+
+/* ===== Antes / Después ===== */
+function restaurarOriginal(obj){
+  if (!obj || !obj._orig) return;
+  obj.redes = obj._orig; obj.variables = obj._varsOrig; obj.pista = obj._pistaOrig;
+  delete obj.parametros; delete obj.contarArranques;
+  delete obj._orig; delete obj._varsOrig; delete obj._pistaOrig;
+}
+function ponerVersion(v){
+  if (!A.despues) return;
+  if (v === "despues" && !A._orig) {
+    A._orig = A.redes; A._varsOrig = A.variables; A._pistaOrig = A.pista;
+    A.redes = A.despues.redes; A.variables = [...(A.variables||[]), ...(A.despues.variables||[])]; A.pista = A.despues.pista || A.pista;
+    A.parametros = A.despues.parametros; A.contarArranques = A.despues.contarArranques;
+  } else if (v === "orig") restaurarOriginal(A);
+  render();
+}
 
 /* ===== Motor de simulación: expresiones ===== */
 const TOK = /\s*(\d+\.\d+|\d+|<>|<=|>=|==|=|<|>|\(|\)|\+|-|\*|\/|[A-Za-z_%#"][\w.%#"\[\]]*)/y;
@@ -901,18 +1121,21 @@ const txt = n => n.k==="tag"?n.v:n.k==="num"?String(n.v):n.k==="not"?"NOT "+txt(
 function bloqueos(n, out){
   if (ev(n)) return;
   if (n.k==="lg" && n.o==="AND"){ bloqueos(n.a,out); bloqueos(n.b,out); return; }
-  if (n.k==="tag") out.push(`${n.v} = 0`);
-  else if (n.k==="not" && n.a.k==="tag") out.push(`${n.a.v} = 1 (contacto NC)`);
+  if (n.k==="tag") out.push(`${n.v} = 0${sinDato(n.v)}`);
+  else if (n.k==="not" && n.a.k==="tag") out.push(`${n.a.v} = 1 (contacto NC)${sinDato(n.a.v)}`);
   else if (n.k==="cmp") out.push(`${txt(n).replace(/^\(|\)$/g,"")} no se cumple (${txt(n.a)} = ${Math.round(ev(n.a))})`);
   else out.push(`no se cumple ${txt(n).replace(/^\(|\)$/g,"")}`);
 }
+const sinDato = t => (online && desconocidos.has(t)) ? " (SIN DATO del PLC)" : "";
 function tagsDe(src){ const r = new Set(); try { (function w(n){ if(!n) return; if(n.k==="tag") r.add(n.v); w(n.a); w(n.b); })(parse(src)); } catch {} return r; }
 
 /* ===== Estado de la simulación ===== */
-let PH = {cajas:[], emb:0, sal:0, ultimaCaja:-1e9, pos:{}}, tmr = {}, tof = {}, fb = {}, forz = {}, pulsados = {}, corriendo = true, ultimo = performance.now(), ciclos = 0, errores = new Set();
+let online = false, desconocidos = new Set(), ultimaLectura = 0, errOnline = "", leyendo = false;
+const PUENTE = window.PUENTE || null;
+let PH = {cajas:[], emb:0, sal:0, ultimaCaja:-1e9, pos:{}, arranques:[], prev:{}, desde:0}, tmr = {}, tof = {}, fb = {}, forz = {}, pulsados = {}, corriendo = true, ultimo = performance.now(), ciclos = 0, errores = new Set();
 function inicial(){
   S = {}; tmr = {}; tof = {}; fb = {}; forz = {}; pulsados = {}; ciclos = 0;
-  PH = {cajas:[], emb:0, sal:0, ultimaCaja:-1e9, pos:{}};
+  PH = {cajas:[], emb:0, sal:0, ultimaCaja:-1e9, pos:{}, arranques:[], prev:{}, desde:performance.now()};
   for (const e of A.entradas||[]) S[e.tag] = e.tipo==="pulsador_nc" ? 1 : (e.inicial ?? (e.tipo==="analog" ? (e.min??0) : 0));
 }
 function scan(now, dt){
@@ -933,6 +1156,7 @@ function scan(now, dt){
     const e = (A.entradas||[]).find(x=>x.tag===t.tag) || {};
     S[t.tag] = Math.max(e.min ?? -1e9, Math.min(e.max ?? 1e9, (+S[t.tag]||0) + t.porSeg * dt));
   }
+  for (const pr of A.parametros||[]) S[pr.tag] = Math.round(pr.valor * (pr.escala||1));
   fisica(now, dt);
   for (const red of A.redes||[]) for (const l of red.logica||[]){
     if (l.si){ const c = evs(l.si); if (c === null) { errores.add(red.n); continue; } if (!c) continue; }
@@ -950,6 +1174,7 @@ function scan(now, dt){
       default: S[d] = v?1:0;
     }
   }
+  for (const t of A.contarArranques||[]) { if (S[t] && !PH.prev[t]) PH.arranques.push(now); PH.prev[t] = S[t]; }
   ciclos++;
 }
 
@@ -965,6 +1190,11 @@ function pintarMimico(){
   const t = A.mimico?.tipo;
   if (t === "tanque") pintarTanque(); else if (t === "cinta") pintarCinta(); else if (t === "neumatica") pintarNeum();
 }
+function marcasTanque(M){
+  if (!A.parametros) return M.marcas || [];
+  const [pa, ar] = A.parametros.map(p => p.valor);
+  return [...(M.marcas||[]).filter(k => k.tag !== "M12.0"), {tag:"M12.0", txt:`para ${pa} %`, pct:pa}, {tag:"", txt:`arranca ${ar} %`, pct:ar, dy: Math.abs(ar-pa) < 8 ? -(8 - Math.abs(ar-pa)) * 2.2 : 0}];
+}
 function mimicoTanque(){
   const M = A.mimico;
   const bombas = (M.bombas||[]).slice(0,3);
@@ -977,7 +1207,7 @@ function mimicoTanque(){
    <text x="78" y="96" text-anchor="middle" font-size="12" fill="var(--mute)" font-family="IBM Plex Mono, monospace">${esc(M.entrada)}</text>
    <rect x="150" y="40" width="120" height="170" rx="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>
    <g clip-path="url(#tk)"><rect id="liqr" x="150" y="210" width="120" height="0" fill="url(#liq)"/></g>
-   ${(M.marcas||[]).map(k=>`<g><path d="M270 ${210-170*k.pct/100}h14" stroke="var(--ink)" stroke-width="2"/><text x="288" y="${214-170*k.pct/100}" font-size="11.5" fill="var(--mute)" font-family="IBM Plex Mono, monospace">${esc(k.txt)}</text><circle id="mk-${esc(k.tag).replace(/\W/g,"_")}" cx="340" cy="${210-170*k.pct/100}" r="5" fill="var(--line)"/><text x="350" y="${214-170*k.pct/100}" font-size="11" fill="var(--mute)" font-family="IBM Plex Mono, monospace">${esc(k.tag)}</text></g>`).join("")}
+   ${marcasTanque(M).map(k=>`<g><path d="M270 ${210-170*k.pct/100}h14" stroke="${k.tag ? "var(--ink)" : "var(--ok)"}" stroke-width="2"/><text x="288" y="${214-170*k.pct/100+(k.dy||0)}" font-size="11.5" fill="${k.tag ? "var(--mute)" : "var(--ok)"}" font-family="IBM Plex Mono, monospace">${esc(k.txt)}</text>${k.tag ? `<circle id="mk-${esc(k.tag).replace(/\W/g,"_")}" cx="366" cy="${210-170*k.pct/100}" r="5" fill="var(--line)"/><text x="375" y="${214-170*k.pct/100}" font-size="11" fill="var(--mute)" font-family="IBM Plex Mono, monospace">${esc(k.tag)}</text>` : ""}</g>`).join("")}
    <text id="nivt" x="210" y="130" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)" font-family="Figtree, sans-serif"></text>
    <path d="M210 210V232H400" stroke="var(--mute)" stroke-width="8" fill="none"/>
    <path id="fout" d="M210 210V232H400" stroke="#3b82f6" stroke-width="4" stroke-dasharray="10 8" fill="none" opacity="0"/>
@@ -995,7 +1225,7 @@ function pintarTanque(){
   (M.bombas||[]).slice(0,3).forEach((b,i)=>{ const on = !!S[b]; alguna ||= on; $("#pb"+i).setAttribute("fill", on ? "var(--ok)" : "var(--bg)"); $("#pt"+i).setAttribute("fill", on ? "#fff" : "var(--ink)"); });
   $("#fout").setAttribute("opacity", alguna ? 1 : 0);
   if ($("#alm")) $("#alm").setAttribute("fill", S[M.alarma] ? "var(--red)" : "var(--line)");
-  for (const k of M.marcas||[]) { const c = $("#mk-"+String(k.tag).replace(/\W/g,"_")); if (c) c.setAttribute("fill", S[k.tag] ? "var(--amber)" : "var(--line)"); }
+  for (const k of marcasTanque(M)) { if (!k.tag) continue; const c = $("#mk-"+String(k.tag).replace(/\W/g,"_")); if (c) c.setAttribute("fill", S[k.tag] ? "var(--amber)" : "var(--line)"); }
   const off = -(performance.now()/40)%18; $("#fin").setAttribute("stroke-dashoffset", off); $("#fout").setAttribute("stroke-dashoffset", off);
 }
 
@@ -1092,11 +1322,106 @@ function pintarNeum(){
   if ($("#vac")) $("#vac").setAttribute("fill", S[M.vacio] ? "var(--ok)" : "var(--line)");
 }
 
+/* ===== Cadena causal: por qué una señal tiene el valor que tiene ===== */
+const raicesRed = {}, abiertas = new Set(); let ultCadena = 0;
+function falsos(n){ if (ev(n)) return []; if (n.k==="lg" && n.o==="AND") return [...falsos(n.a), ...falsos(n.b)]; return [n]; }
+function verdaderos(n){ if (!ev(n)) return []; if (n.k==="lg" && n.o==="AND") return [...verdaderos(n.a), ...verdaderos(n.b)]; if (n.k==="lg" && n.o==="OR") return ev(n.a) ? verdaderos(n.a) : verdaderos(n.b); return [n]; }
+function tagsNodo(n, out = new Set()){ if (!n) return out; if (n.k==="tag") out.add(n.v); tagsNodo(n.a, out); tagsNodo(n.b, out); return out; }
+const fmtV = t => { const x = S[t]; return (online && desconocidos.has(t)) ? "SIN DATO" : (x===undefined ? "?" : (Number.isInteger(+x) ? String(x) : (+x).toFixed(1))); };
+function textoTermino(n){
+  if (n.k==="tag") return `${n.v} = ${fmtV(n.v)}`;
+  if (n.k==="not" && n.a.k==="tag") return `${n.a.v} = ${fmtV(n.a.v)} (contacto NC)`;
+  if (n.k==="cmp") return `${txt(n).replace(/^\(|\)$/g,"")}  [${[...tagsNodo(n)].map(t=>`${t} = ${fmtV(t)}`).join(", ")}]`;
+  if (n.k==="lg" && n.o==="OR") return `ninguna rama de ${txt(n)} se cumple`;
+  return txt(n).replace(/^\(|\)$/g,"");
+}
+// Un bloqueo es "de campo" si lo causa una señal física que no es un pulsador en reposo:
+// un térmico abierto, un sensor que no llega, un final de carrera. Lo demás es estado normal.
+function bloqueaCampo(n){
+  // Solo contactos NA de señales de campo que faltan (térmico abierto, sensor que no llega).
+  // Un contacto NC bloqueado significa que la señal está presente: suele ser lo normal.
+  const t = n.k==="tag" ? n.v : null;
+  if (!t || escritores(t).length) return false;
+  const e = (A.entradas||[]).find(x=>x.tag===t);
+  if (!e) return online && !desconocidos.has(t);
+  return !["pulsador","pulsador_nc","clock","analog"].includes(e.tipo);
+}
+// Un bloqueo pasa a rojo solo si dura más de 3 s: un cilindro en recorrido o un
+// sensor que está por llegar es normal y no debe alarmar.
+const desdeBloqueo = {}; let vistosAhora = new Set();
+function persistente(n, msg, partes, grises){
+  const k = n + "|" + msg; vistosAhora.add(k);
+  const ahora = Date.now(); desdeBloqueo[k] ??= ahora;
+  const s = (ahora - desdeBloqueo[k]) / 1000;
+  if (s < 3) grises.push(msg); else partes.push(`${msg}  (hace ${Math.round(s)} s)`);
+}
+function escritores(t){ const w = []; for (const r of A.redes||[]) for (const l of r.logica||[]) if (l.dest===t) w.push({r, l}); return w; }
+function explicar(t, prof, vistos){
+  const nom = nombreDe(t), cab = `<b>${esc(t)}</b>${nom ? ` <span class="q">${esc(nom)}</span>` : ""} = <b>${esc(fmtV(t))}</b>`;
+  if (vistos.has(t)) return `<li>${cab} <span class="q">(explicada más arriba)</span></li>`;
+  vistos.add(t);
+  const W = escritores(t);
+  if (!W.length){
+    const e = (A.entradas||[]).find(x=>x.tag===t);
+    const prm = (A.parametros||[]).find(x=>x.tag===t);
+    let que = prm ? `consigna ajustable: ${prm.valor} %` : e ? "señal de campo" : "ninguna red de este programa la escribe (otro bloque, HMI o comunicación)";
+    if (forz[t] && !online) que += " · FORZADA en la simulación";
+    if (online && desconocidos.has(t)) que = "el PLC no devolvió este dato";
+    return `<li>${cab} <span class="hoja">${esc(que)}</span></li>`;
+  }
+  if (prof >= 6) return `<li>${cab} <span class="q">… la cadena sigue: abrí la red que la escribe.</span></li>`;
+  const hijos = (nodos) => { const ts = new Set(); nodos.forEach(n => tagsNodo(n, ts)); ts.delete(t); return [...ts].map(x => explicar(x, prof+1, vistos)).join(""); };
+  const lista = (nodos) => nodos.map(n => esc(textoTermino(n))).join(" · ");
+  const sets = W.filter(w => w.l.op==="S"), rsts = W.filter(w => w.l.op==="R");
+  try {
+    if (sets.length || rsts.length){
+      if (S[t]) {
+        const r = rsts[0];
+        if (!r) return `<li>${cab} — enclavada en 1 (SET) y ninguna red la resetea.</li>`;
+        const ast = parse(r.l.expr);
+        return `<li>${cab} — <span class="raiz">enclavada en 1</span> (SET en red ${esc(sets[0]?.r.n ?? "?")}); se borra con RESET de la red ${esc(r.r.n)} cuando ${esc(txt(ast).replace(/^\(|\)$/g,""))}. Ahora no se cumple: ${lista(falsos(ast))}<ul>${hijos(falsos(ast))}</ul></li>`;
+      }
+      const s = sets[0]; if (!s) return `<li>${cab} — solo se resetea en este programa.</li>`;
+      const ast = parse(s.l.expr);
+      return `<li>${cab} — no se setea (red ${esc(s.r.n)}): ${lista(falsos(ast))}<ul>${hijos(falsos(ast))}</ul></li>`;
+    }
+    const {r, l} = W[W.length-1], op = (l.op||"=").toUpperCase();
+    if (op==="MOVE"){
+      const conds = W.filter(w => w.l.si).map(w => `red ${w.r.n}: si ${w.l.si} → ${w.l.expr}`);
+      return `<li>${cab} — valor asignado por ${W.length} red(es)${conds.length ? `: <span class="q">${esc(conds.slice(0,4).join(" · "))}${conds.length>4?" …":""}</span>` : ""}</li>`;
+    }
+    const ast = parse(l.expr);
+    if (op==="TON" && !S[t] && ev(ast)) {
+      const ms = tmr[t] != null ? performance.now() - tmr[t] : 0;
+      return `<li>${cab} — temporizando en la red ${esc(r.n)}: ${(ms/1000).toFixed(1)} s de ${((l.ms||0)/1000).toFixed(1)} s</li>`;
+    }
+    if (op==="P" || op==="N") return `<li>${cab} — pulso de flanco (red ${esc(r.n)}) de ${esc(l.expr)}</li>`;
+    if (S[t]) { const v = verdaderos(ast); return `<li>${cab} — activa por la red ${esc(r.n)}: ${lista(v)}<ul>${hijos(v)}</ul></li>`; }
+    const f = falsos(ast);
+    return `<li>${cab} — <span class="raiz">no se activa</span> (red ${esc(r.n)}): ${lista(f)}<ul>${hijos(f)}</ul></li>`;
+  } catch { return `<li>${cab} — no se pudo analizar la red que la escribe.</li>`; }
+}
+function pintarCadena(n){
+  const box = document.querySelector(`[data-chn="${CSS.escape(String(n))}"]`); if (!box) return;
+  const rs = raicesRed[n] || [];
+  if (!rs.length) { box.innerHTML = `<p>Esta red ya no está bloqueada.</p>`; return; }
+  const vistos = new Set();
+  box.innerHTML = `<p>Cadena causal: de la salida bloqueada hacia atrás, hasta las señales de campo.${online ? " Valores del PLC." : " Valores de la simulación."}</p><ul>${rs.map(t => explicar(t, 0, vistos)).join("")}</ul>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ch]"); if (!b) return;
+  const n = b.dataset.ch, box = document.querySelector(`[data-chn="${CSS.escape(n)}"]`);
+  if (abiertas.has(n)) { abiertas.delete(n); box.classList.add("hide"); b.textContent = "Ver cadena causal"; }
+  else { abiertas.add(n); box.classList.remove("hide"); b.textContent = "Ocultar cadena"; pintarCadena(n); }
+});
+
 /* ===== Panel de E/S ===== */
 const dirDe = t => ((A.variables||[]).find(x=>x.original===t)||{}).direccion || "";
 const esSalida = t => /^(%?Q|A\s?\d|%?QW|PQW)/i.test(t) || /^%?Q/i.test(dirDe(t));
 function destinos(){ const d = []; for (const r of A.redes||[]) for (const l of r.logica||[]) if (!d.includes(l.dest)) d.push(l.dest); return d; }
 function panelIO(){
+  panelParametros();
+  $("#ins").classList.toggle("ro", online);
   $("#ins").innerHTML = (A.entradas||[]).filter(e=>e.tipo!=="clock").map(e => {
     const id = esc(e.tag);
     if (e.tipo==="analog") return `<div class="inr"><span class="nm"><b>${id}</b>${esc(e.nombre)} <span class="mono" data-av="${id}"></span></span><label class="frz"><input type="checkbox" data-fz="${id}">forzar</label><input type="range" min="${+e.min||0}" max="${+e.max||100}" step="1" data-rg="${id}" aria-label="${esc(e.nombre)}"></div>`;
@@ -1107,6 +1432,31 @@ function panelIO(){
   const lamp = t => `<span class="lamp" data-lp="${esc(t)}"><i></i><b>${esc(t)}</b>${esc(nombreDe(t))}</span>`;
   $("#outs").innerHTML = sal.map(lamp).join("") || `<span class="status">—</span>`;
   $("#mks").innerHTML = mk.map(lamp).join("") || `<span class="status">—</span>`;
+}
+function panelParametros(){
+  const box = $("#params"), P = A.parametros;
+  box.classList.toggle("hide", !P || online);
+  if (!P) return;
+  box.innerHTML = `<h4>Consignas de la versión corregida (probá distintos valores)</h4>` +
+    P.map((p,i) => `<label class="prow"><span>${esc(p.nombre)}</span><b data-pv="${i}">${p.valor} %</b><input type="range" min="${p.min}" max="${p.max}" step="1" value="${p.valor}" data-pi="${i}" aria-label="${esc(p.nombre)}"></label>`).join("") +
+    `<div class="pwarn hide" id="pwarn">«Arrancar» tiene que ser mayor que «parar»: si no, la bomba vuelve a arrancar y parar sin control.</div>
+     <div class="pstat" id="pstat"></div>
+     <p class="status" style="margin:0;font-size:12.5px">El tiempo de la simulación va acelerado: compará rangos entre sí. En la planta, cada arranque puede estar a minutos u horas del siguiente según el tanque y los caudales; el máximo de arranques por hora lo da el fabricante del motor.</p>`;
+}
+$("#params").addEventListener("input", e => {
+  const r = e.target.closest("[data-pi]"); if (!r) return;
+  const p = A.parametros[+r.dataset.pi]; p.valor = +r.value;
+  document.querySelector(`[data-pv="${r.dataset.pi}"]`).textContent = p.valor + " %";
+  PH.arranques = []; PH.desde = performance.now();
+  mimico();
+});
+function pintarParametros(){
+  if (!A.parametros || !$("#pstat")) return;
+  const [pa, ar] = A.parametros.map(p => p.valor);
+  $("#pwarn").classList.toggle("hide", ar > pa);
+  const n = PH.arranques.length, seg = (performance.now() - PH.desde) / 1000;
+  const inter = n > 1 ? (PH.arranques[n-1] - PH.arranques[0]) / 1000 / (n-1) : null;
+  $("#pstat").innerHTML = `Margen: <strong>${ar - pa} %</strong> · Arranques de bomba: <strong>${n}</strong> en ${Math.round(seg)} s${inter ? ` · uno cada <strong>${inter.toFixed(1)} s</strong>` : ""}`;
 }
 function nombreDe(t){ const v = (A.variables||[]).find(x=>x.original===t); return v ? v.nombre : ""; }
 const io = $("#ins");
@@ -1124,10 +1474,12 @@ const SYM = {NA:["| |",""],NC:["|/|","nc"],CMP:["CMP","cmp"],FLANCO:["|P|",""],T
 const el = (c, sal) => { const tp = (c.tipo||"NA").toUpperCase(); const [s, k] = SYM[tp] || ["| |",""];
   return `<div class="el${tp==="PARALELO"?" par":""}" data-c="${esc(c.tag)}" data-tp="${tp}" data-s="${sal?1:0}"><span class="sym ${k}">${esc(s)}</span><b>${esc(c.tag)}</b><i title="${esc(c.nombre)}">${esc(c.nombre)}</i></div>`; };
 
-function referencias(){
+function referencias(redes){
   const lee = {}, esc2 = {}, bob = {};
-  for (const r of A.redes||[]) for (const l of r.logica||[]){
+  for (const r of (redes || A.redes)||[]) for (const l of r.logica||[]){
     for (const t of tagsDe(l.expr)) (lee[t] ??= new Set()).add(r.n);
+    if (l.si) for (const t of tagsDe(l.si)) (lee[t] ??= new Set()).add(r.n);
+    if ((l.op||"").toUpperCase()==="MOVE" && tagsDe(l.expr).has(l.dest)) (lee[l.dest] ??= new Set()).add(r.n);
     (esc2[l.dest] ??= new Set()).add(r.n);
     if ((l.op||"=")==="=") (bob[l.dest] ??= new Set()).add(r.n);
   }
@@ -1138,27 +1490,30 @@ let celdas = [], vals = [], whys = [];
 function render(){
   $("#titulo").textContent = A.titulo || "Programa analizado";
   $("#resumen").textContent = A.resumen || "";
-  $("#tagres").textContent = esEjemplo ? (A.origen || "Ejemplo") : "Tu programa, analizado y en simulación";
+  $("#tagres").textContent = A._orig ? "Simulando la VERSIÓN CORREGIDA (borrador): mismas condiciones, programa arreglado" : esEjemplo ? (A.origen || "Ejemplo") : "Tu programa, analizado y en simulación";
+  $("#ver").classList.toggle("hide", !A.despues || online);
+  $("#ver").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.ver === "despues") === !!A._orig)));
+  $("#p-redes").classList.toggle("desp", !!A._orig);
   $("#exs").innerHTML = EJEMPLOS.map((x,i)=>`<button type="button" data-ex="${i}" aria-pressed="${esEjemplo && A===x}">${esc(x.etiqueta)}</button>`).join("");
   $("#tagres").className = "tag" + (esEjemplo ? " demo" : "");
   $("#simhint").textContent = A.pista || "Cambiá las entradas y mirá qué redes conducen. Debajo de cada red se ve qué la está bloqueando.";
   const R = A.redes||[], V = A.variables||[], X = referencias();
-  const dobles = Object.entries(X.bob).filter(([,s])=>s.size>1);
-  const H = [...(A.hallazgos||[]), ...dobles.map(([t,s])=>({nivel:"alto",titulo:`Doble bobina en ${t}`,descripcion:`${t} se asigna en las redes ${[...s].join(", ")}. Solo vale la última del ciclo: las anteriores no tienen efecto.`,sugerencia:"Unificar la lógica en una sola bobina o usar set/reset."}))];
+  const H = hallazgosCompletos();
   $("#nRedes").textContent = R.length; $("#nVars").textContent = V.length; $("#nHall").textContent = H.length;
   $("#p-redes").innerHTML = R.map(r => `<article class="net"><h3><small>Red ${esc(r.n)}</small>${esc(r.titulo)}</h3>
     <div class="rung" role="img" aria-label="Red ${esc(r.n)}">${(r.contactos||[]).map(c=>el(c)).join("")}<span class="gap"></span><div class="outs">${(r.salidas||[]).map(c=>el(c,1)).join("")}</div></div>
-    <p class="why" data-red="${esc(r.n)}"></p><p>${esc(r.explicacion)}</p></article>`).join("") || "<p>No se identificaron redes.</p>";
+    <div class="whyrow"><p class="why" data-red="${esc(r.n)}"></p><button type="button" class="chainbtn hide" data-ch="${esc(r.n)}">Ver cadena causal</button></div><div class="chain hide" data-chn="${esc(r.n)}"></div><p>${esc(r.explicacion)}</p></article>`).join("") || "<p>No se identificaron redes.</p>";
   const set = (o,t) => o[t] ? [...o[t]].map(n=>"Red "+n).join(", ") : "—";
   $("#tVars tbody").innerHTML = V.map(v => `<tr><td><code>${esc(v.original)}</code>${v.direccion?` <span class="status mono">${esc(v.direccion)}</span>`:""}</td><td><code>${esc(v.nombre)}</code></td><td>${esc(v.comentario)}</td><td>${esc(set(X.lee,v.original))}</td><td>${esc(set(X.esc,v.original))}${X.bob[v.original]?.size>1?' <span class="dbl">doble bobina</span>':""}</td><td class="val" data-v="${esc(v.original)}"></td><td><span class="conf ${esc((v.confianza||"").toLowerCase())}">${esc(v.confianza)}</span></td></tr>`).join("");
-  $("#p-hall").innerHTML = H.map(h => `<div class="find"><span class="lvl ${esc((h.nivel||"").toLowerCase())}">${esc((h.nivel||"").toUpperCase())}</span><h3>${esc(h.titulo)}</h3><p>${esc(h.descripcion)}</p><p class="fix">${esc(h.sugerencia)}</p></div>`).join("") || "<p>Sin hallazgos.</p>";
+  $("#p-hall").innerHTML = `<p class="status" style="margin:0 0 6px">«Detectado por cálculo»: lo verificó la herramienta recorriendo la lógica, sin interpretar. «Interpretación · verificar»: lo dedujo el análisis (IA); puede equivocarse.</p>` + H.map(h => `<div class="find"><span class="lvl ${esc((h.nivel||"").toLowerCase())}">${esc((h.nivel||"").toUpperCase())}</span><h3>${esc(h.titulo)}${etiquetaOrigen(h)}</h3><p>${esc(h.descripcion)}</p><p class="fix">${esc(h.sugerencia)}</p></div>`).join("") || "<p>Sin hallazgos.</p>";
   $("#steps").innerHTML = (A.secuencia||[]).map((s,i)=>`<li data-n="${i+1}">${esc(s)}</li>`).join("");
   chat = (A.chat||[]).flatMap(([q,a])=>[{role:"user",content:q},{role:"assistant",content:a}]);
   pintarChat();
   $("#sugs").innerHTML = (A.preguntas||[]).map(q=>`<button type="button">${esc(q)}</button>`).join("");
-  $("#fixcode").textContent = A.corregido || "Todavía no se generó. Tocá «Generar versión corregida».";
+  $("#fixcode").textContent = conLeyenda(A.corregido) || "Todavía no se generó. Tocá «Generar versión corregida».";
   $("#genfix").classList.toggle("hide", !!A.corregido && esEjemplo);
   $("#doc").textContent = documento(X, H);
+  abiertas.clear();
   celdas = [...document.querySelectorAll(".el")].map(n => ({n, c:n.dataset.c, tp:n.dataset.tp, s:n.dataset.s==="1"}));
   vals = [...document.querySelectorAll("[data-v]")]; whys = [...document.querySelectorAll(".why")];
   errores = new Set(); inicial(); mimico(); panelIO();
@@ -1172,35 +1527,62 @@ function pintarVivo(){
     else { const v = evs(c.c); if (v===null) continue; on = c.tp==="NC" ? !v : !!v; }
     c.n.classList.toggle("on", on);
   }
+  vistosAhora = new Set();
   for (const w of whys){
     const red = (A.redes||[]).find(r=>String(r.n)===w.dataset.red); if (!red) continue;
     if (errores.has(red.n)) { w.textContent = "Esta red no se pudo simular."; w.className = "why"; continue; }
-    const partes = [];
+    const partes = [], grises = [], raices = [];
     for (const l of red.logica||[]){
       if (!["=","TON"].includes((l.op||"=").toUpperCase()) || S[l.dest]) continue;
-      try { const b = []; bloqueos(parse(l.expr), b); if (b.length) partes.push(`${l.dest} no se activa: ${b.join(" · ")}`); } catch {}
+      try {
+        const ast = parse(l.expr), b = []; bloqueos(ast, b); if (!b.length) continue;
+        raices.push(l.dest);
+        if (falsos(ast).some(n => bloqueaCampo(n))) persistente(red.n, `${l.dest} bloqueada por una señal de campo: ${b.join(" · ")}`, partes, grises);
+        else grises.push(`${l.dest} apagada: ${b.join(" · ")}`);
+      } catch {}
     }
     for (const l of red.logica||[]){
       if (!l.si) continue;
       try { const ast = parse(l.si); if (ev(ast)) continue; const b = []; bloqueos(ast, b);
         const tieneCmp = /[<>=]/.test(l.si);
-        if (tieneCmp && b.length && b.every(x=>!/no se cumple/.test(x))) partes.push(`Esperando: ${b.join(" · ")}`); } catch {}
+        const esTimer = t => escritores(t).some(w => ["TON","TOF"].includes((w.l.op||"").toUpperCase()));
+        if (falsos(ast).every(n => [...tagsNodo(n)].some(esTimer))) continue; // espera de un temporizador: normal
+        if (tieneCmp && b.length && b.every(x=>!/no se cumple/.test(x))) {
+          const fs = falsos(ast); fs.forEach(n => tagsNodo(n).forEach(t => raices.push(t)));
+          // Esperar a que alguien pulse marcha es normal; esperar un sensor es una secuencia trabada.
+          const soloPulsadores = fs.every(n => [...tagsNodo(n)].every(t => /^pulsador/.test(((A.entradas||[]).find(x=>x.tag===t)||{}).tipo||"")));
+          if (soloPulsadores) grises.push(`Esperando: ${b.join(" · ")}`);
+          else persistente(red.n, `Esperando: ${b.join(" · ")}`, partes, grises);
+        } } catch {}
     }
+    raicesRed[red.n] = [...new Set(raices)];
+    var bt = document.querySelector(`[data-ch="${CSS.escape(String(red.n))}"]`);
+    if (bt) bt.classList.toggle("hide", !raices.length && !abiertas.has(String(red.n)));
     const activas = (red.logica||[]).filter(l=>!l.si && S[l.dest]).map(l=>l.dest);
-    w.className = partes.length ? "why" : "why okk";
-    w.textContent = partes.length ? partes.join("   |   ") : (activas.length ? `Conduce: ${activas.join(", ")} activo` : "");
+    const txtAct = activas.length ? `Conduce: ${activas.join(", ")} activo` : "";
+    if (partes.length) { w.className = "why"; w.textContent = [...partes, ...grises].join("   |   "); }
+    else if (grises.length) { w.className = "why gris"; w.textContent = [txtAct, ...grises].filter(Boolean).join("   |   "); }
+    else { w.className = "why okk"; w.textContent = txtAct; }
+    if (bt) bt.classList.toggle("gris", !partes.length);
   }
-  for (const v of vals){ const t = v.dataset.v; const x = S[t]; v.textContent = x===undefined ? "—" : (Number.isInteger(+x) ? x : (+x).toFixed(1)); }
+  for (const v of vals){ const t = v.dataset.v; const x = S[t]; v.textContent = (online && desconocidos.has(t)) ? "?" : x===undefined ? "—" : (Number.isInteger(+x) ? x : (+x).toFixed(1)); }
   for (const l of document.querySelectorAll("[data-lp]")) l.classList.toggle("on", !!S[l.dataset.lp]);
   for (const b of document.querySelectorAll("[data-sw]")) { const on = !!S[b.dataset.sw]; b.classList.toggle("on", on); b.textContent = on ? "1" : "0"; }
   for (const r of document.querySelectorAll("[data-rg]")) { const t = r.dataset.rg; if (document.activeElement!==r) r.value = S[t]; const e = (A.entradas||[]).find(x=>x.tag===t); const sp = document.querySelector(`[data-av="${CSS.escape(t)}"]`); if (sp && e) sp.textContent = `${Math.round(S[t])} (${Math.round(((S[t]-(e.min||0))/((e.max||100)-(e.min||0)))*100)} %)`; }
+  for (const k of Object.keys(desdeBloqueo)) if (!vistosAhora.has(k)) delete desdeBloqueo[k];
+  if (performance.now() - ultCadena > 400) { ultCadena = performance.now(); for (const n of abiertas) pintarCadena(n); }
+  pintarParametros();
   pintarMimico();
-  $("#scan").textContent = corriendo ? `ciclo ${ciclos}` : "en pausa";
+  const nf = online ? 0 : Object.values(forz).filter(Boolean).length;
+  $("#scan").textContent = online ? "datos del PLC" : (corriendo ? `ciclo ${ciclos}` : "en pausa");
+  $("#forzLed").classList.toggle("hide", !nf); $("#forzLed").textContent = `F · ${nf} forzada${nf>1?"s":""}`;
+  pintarBanner();
 }
 
 function bucle(now){
   const dt = Math.min(0.5, (now - ultimo)/1000);
-  if (corriendo && dt >= 0.2){ ultimo = now; scan(now, dt); }
+  if (online) { ultimo = now; fisicaOnline(); }
+  else if (corriendo && dt >= 0.2){ ultimo = now; scan(now, dt); }
   if (!corriendo) ultimo = now;
   pintarVivo();
   requestAnimationFrame(bucle);
@@ -1210,14 +1592,37 @@ $("#reini").addEventListener("click", () => { inicial(); panelIO(); });
 
 function pintarChat(){ $("#msgs").innerHTML = chat.map(m=>`<div class="msg ${m.role==="user"?"u":"a"}">${esc(m.content)}</div>`).join(""); }
 
+function hallazgosCompletos(){
+  const R0 = A._orig || A.redes, X = referencias(R0);
+  const ia = (A.hallazgos||[]).map(h => ({...h, origen: h.origen || "ia"}));
+  const calc = [];
+  for (const [t,s] of Object.entries(X.bob)) if (s.size > 1)
+    calc.push({nivel:"alto", origen:"calc", tag:t, titulo:`Doble bobina en ${t}`, descripcion:`${t} se asigna con bobina en las redes ${[...s].join(", ")}. Solo vale la última del ciclo: las anteriores no tienen efecto.`, sugerencia:"Unificar la lógica en una sola bobina o usar set/reset."});
+  const leidas = new Set(Object.keys(X.lee));
+  for (const r of R0||[]) for (const l of r.logica||[]) { if (l.mem) leidas.add(l.mem); }
+  const declaradas = new Set([...(A.entradas||[]).filter(e=>e.tipo!=="clock").map(e=>e.tag), ...(A._varsOrig||A.variables||[]).map(v=>v.original)]);
+  for (const t of declaradas) if (!leidas.has(t) && !X.esc[t])
+    calc.push({nivel:"medio", origen:"calc", tag:t, titulo:`Señal declarada que no se usa: ${t}`, descripcion:`${t}${nombreDe(t) ? ` (${nombreDe(t)})` : ""} no se lee ni se escribe en ninguna red del programa analizado.`, sugerencia:"Verificar si falta lógica que la use o si quedó de una versión anterior."});
+  const res = [...ia];
+  for (const c of calc) {
+    const re = new RegExp(`(^|[^\\w.])${c.tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\w.]|$)`);
+    const igual = res.find(h => h.origen !== "calc" && re.test(`${h.titulo} ${h.descripcion}`));
+    if (igual) igual.origen = "ia+calc"; else res.push(c);
+  }
+  return res;
+}
+const etiquetaOrigen = h => h.origen === "calc" ? `<span class="orig calc">Detectado por cálculo</span>`
+  : h.origen === "ia+calc" ? `<span class="orig ia">Interpretación</span><span class="orig calc">confirmada por cálculo</span>`
+  : `<span class="orig ia">Interpretación · verificar</span>`;
+const textoOrigen = h => h.origen === "calc" ? "Detectado por cálculo" : h.origen === "ia+calc" ? "Interpretación confirmada por cálculo" : "Interpretación (IA) – verificar";
 function documento(X, H){
-  X ||= referencias(); H ||= A.hallazgos||[];
-  const L = [`# ${A.titulo}`, "", A.resumen, "", "## Secuencia de funcionamiento", ...(A.secuencia||[]).map((s,i)=>`${i+1}. ${s}`), "", "## Redes"];
+  X ||= referencias(); H ||= hallazgosCompletos();
+  const L = [`# ${A.titulo}`, "", A.resumen, "", "> Cómo leer este documento: las explicaciones, nombres sugeridos e interpretaciones salen de un análisis automático y deben verificarse contra el programa y la máquina. Los puntos marcados «Detectado por cálculo» fueron verificados recorriendo la lógica. Esta documentación no aplica a funciones de seguridad (paradas de emergencia, SIS).", "", "## Secuencia de funcionamiento", ...(A.secuencia||[]).map((s,i)=>`${i+1}. ${s}`), "", "## Redes"];
   for (const r of A.redes||[]) L.push("", `### Red ${r.n}: ${r.titulo}`, r.explicacion, "", `Lógica: ${(r.logica||[]).map(l=>`${l.dest} ${l.op} ${l.expr}${l.ms?` (${l.ms} ms)`:""}`).join(" · ")}`);
   const set = (o,t) => o[t] ? [...o[t]].join(", ") : "—";
   L.push("", "## Variables y referencias cruzadas", "", "| Original | Nombre sugerido | Tipo | Descripción | Se lee en redes | Se escribe en redes |", "|---|---|---|---|---|---|", ...(A.variables||[]).map(v=>`| ${v.original} | ${v.nombre} | ${v.tipo} | ${v.comentario} | ${set(X.lee,v.original)} | ${set(X.esc,v.original)} |`));
-  L.push("", "## Hallazgos", ...H.flatMap(h=>["", `**[${(h.nivel||"").toUpperCase()}] ${h.titulo}**`, h.descripcion, `Sugerencia: ${h.sugerencia}`]));
-  if (A.corregido) L.push("", "## Versión corregida (borrador)", "", "```", A.corregido, "```");
+  L.push("", "## Hallazgos", "", "_Origen: «Detectado por cálculo» = verificado recorriendo la lógica. «Interpretación – verificar» = deducido por el análisis (IA), puede equivocarse._", ...H.flatMap(h=>["", `**[${(h.nivel||"").toUpperCase()}] ${h.titulo}** — _${textoOrigen(h)}_`, h.descripcion, `Sugerencia: ${h.sugerencia}`]));
+  if (A.corregido) L.push("", "## Versión corregida (borrador)", "", "```", conLeyenda(A.corregido), "```");
   L.push("", "---", "Generado con el Descifrador de programas PLC. Verificar contra el programa y la instalación antes de modificar nada.");
   return L.join("\n");
 }
@@ -1299,8 +1704,8 @@ $("#run").addEventListener("click", async () => {
     const r = await sample(prompt, { modelTier:"complex", images: usar.length ? usar : undefined,
       onText: ({text}) => { $("#st").textContent = text ? `Escribiendo el análisis… (${text.length} caracteres)` : "Pensando…"; } });
     const data = sacarJSON(r.text);
-    data.chat = []; data.corregido = "";
-    A = data; esEjemplo = false; progTexto = contextoPrograma();
+    data.chat = []; data.corregido = ""; data.programa = $("#prog").value;
+    restaurarOriginal(A); A = data; esEjemplo = false; progTexto = contextoPrograma();
     render(); $("#st").textContent = r.truncated ? "Listo (era largo: puede faltar el final)." : "Listo. Ya está corriendo en la simulación.";
     document.querySelector('.tabs button[data-t=redes]').click();
     if (matchMedia("(max-width:900px)").matches) document.querySelector(".out").scrollIntoView({behavior:"smooth"});
@@ -1309,16 +1714,17 @@ $("#run").addEventListener("click", async () => {
   } finally { btn.disabled = false; }
 });
 
-$("#exs").addEventListener("click", e => { const b = e.target.closest("[data-ex]"); if (!b) return; A = EJEMPLOS[+b.dataset.ex]; esEjemplo = true; $("#prog").value = A.programa; progTexto = A.programa; adjuntos = []; pintarAdj(); render(); $("#st").textContent = ""; });
+$("#ver").addEventListener("click", e => { const b = e.target.closest("[data-ver]"); if (b && !online) ponerVersion(b.dataset.ver); });
+$("#exs").addEventListener("click", e => { const b = e.target.closest("[data-ex]"); if (!b) return; restaurarOriginal(A); A = EJEMPLOS[+b.dataset.ex]; esEjemplo = true; $("#prog").value = A.programa; progTexto = A.programa; adjuntos = []; pintarAdj(); render(); $("#st").textContent = ""; });
 
 $("#genfix").addEventListener("click", async e => {
   const b = e.currentTarget, sample = await getSample();
   if (!sample) { $("#fixcode").textContent = "En esta demo pública el análisis con IA está desactivado. Explorá los ejemplos: simulación, hallazgos, versión corregida y documento."; return; }
   b.disabled = true; $("#fixcode").textContent = "Reescribiendo…";
   try {
-    const r = await sample(`Sos un ingeniero de automatización experto en TIA Portal. Reescribí este programa de PLC como un FUNCTION_BLOCK en SCL importable en TIA Portal (fuente externa), con nombres simbólicos sugeridos, comentarios en castellano en cada sección y CORRIGIENDO estos hallazgos: ${JSON.stringify(A.hallazgos)}. Marcá con "// CORREGIDO:" cada cambio y con "// PENDIENTE:" lo que requiera hardware o decisión del técnico. Encabezado con el aviso de que es un borrador a compilar y probar. Devolvé SOLO el código.\n\nVariables sugeridas: ${JSON.stringify(A.variables)}\n\n${progTexto}`,
+    const r = await sample(`Sos un ingeniero de automatización experto en TIA Portal. Reescribí este programa de PLC como un FUNCTION_BLOCK en SCL importable en TIA Portal (fuente externa), con nombres simbólicos sugeridos, comentarios en castellano en cada sección y CORRIGIENDO estos hallazgos: ${JSON.stringify(A.hallazgos)}. Marcá cada cambio con una de estas tres etiquetas: "// CORREGIDO:" solo para arreglos de lógica con efecto claro (flancos, histéresis, dobles bobinas); "// VALIDAR EN CAMPO:" para todo lo que cambie el comportamiento de la máquina (alarmas, paradas, tiempos, conmutaciones); "// PENDIENTE:" para lo que requiera hardware o una decisión del técnico. No toques ni propongas lógica de funciones de seguridad (paradas de emergencia, SIS, enclavamientos de seguridad): si aparecen, dejalas igual y marcá "// PENDIENTE: función de seguridad, revisar con su procedimiento". Encabezado con el aviso de que es un borrador a compilar y probar. Devolvé SOLO el código.\n\nVariables sugeridas: ${JSON.stringify(A.variables)}\n\n${progTexto}`,
       { modelTier:"complex", onText: ({text}) => { $("#fixcode").textContent = text || "Pensando…"; } });
-    A.corregido = r.text.replace(/^```\w*\n?|```\s*$/g, ""); $("#fixcode").textContent = A.corregido; $("#doc").textContent = documento();
+    A.corregido = conLeyenda(r.text.replace(/^```\w*\n?|```\s*$/g, "")); $("#fixcode").textContent = A.corregido; $("#doc").textContent = documento();
   } catch (err) { $("#fixcode").textContent = err?.code === "rate_limited" ? "Demasiados pedidos: esperá un minuto." : "No se pudo generar. Probá de nuevo."; }
   finally { b.disabled = false; }
 });
@@ -1343,12 +1749,106 @@ $("#askf").addEventListener("submit", e => { e.preventDefault(); preguntar($("#q
 $("#q").addEventListener("keydown", e => { if (e.key==="Enter" && !e.shiftKey){ e.preventDefault(); preguntar($("#q").value); } });
 $("#sugs").addEventListener("click", e => { if (e.target.tagName==="BUTTON") preguntar(e.target.textContent); });
 
+/* ===== Modo EN LÍNEA (solo lectura, vía Puente PLC local) ===== */
+function tagsLectura(){
+  const s = new Set();
+  for (const e of A.entradas||[]) s.add(e.tag);
+  for (const r of A.redes||[]) {
+    for (const l of r.logica||[]) { s.add(l.dest); tagsDe(l.expr).forEach(t=>s.add(t)); if (l.si) tagsDe(l.si).forEach(t=>s.add(t)); if (l.mem) s.add(l.mem); }
+    for (const c of [...(r.contactos||[]), ...(r.salidas||[])]) tagsDe(c.tag).forEach(t=>s.add(t));
+  }
+  for (const v of A.variables||[]) s.add(v.original);
+  const dir = {}, tipos = {};
+  for (const t of s) { if (/_mem$/.test(t)) continue; const d = (dirDe(t) || t).replace(/\s+/g,""); if (d.length > 40) continue; (dir[d] ??= []).push(t);
+    const v = (A.variables||[]).find(x=>x.original===t); if (v?.tipo) tipos[d] = v.tipo; }
+  return {dir, tipos};
+}
+async function leerPLC(){
+  if (!online || leyendo) return;
+  leyendo = true;
+  const {dir, tipos} = tagsLectura();
+  try {
+    const r = await fetch("/api/leer", {method:"POST", headers:{"Content-Type":"application/json","X-Token":PUENTE.token}, body: JSON.stringify({tags:Object.keys(dir).slice(0,300), tipos}), cache:"no-store"});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    const nuevos = new Set();
+    for (const [d, tags] of Object.entries(dir)) {
+      const v = j.valores?.[d];
+      for (const t of tags) { if (typeof v === "number" && isFinite(v)) S[t] = v; else { nuevos.add(t); S[t] = 0; } }
+    }
+    desconocidos = nuevos; ultimaLectura = Date.now(); errOnline = "";
+  } catch (e) { errOnline = String(e.message || e).slice(0,200); }
+  finally { leyendo = false; }
+}
+let timerOnline = null;
+function fisicaOnline(){
+  const M = A.mimico; if (!M) return;
+  if (M.tipo === "cinta") { PH.cajas = []; for (const e of M.empujadores||[]) PH.pos["emp"+e.tag] = S[e.fin] ? 1 : S[e.ini] ? 0 : 0.5; }
+  if (M.tipo === "neumatica") (M.cilindros||[]).forEach((c,i) => PH.pos["cil"+i] = S[c.fin] ? 1 : S[c.ini] ? 0 : 0.5);
+}
+function pintarBanner(){
+  const b = $("#banner");
+  if (!online) { if (!b.classList.contains("info")) b.className = "banner hide"; return; }
+  const edad = (Date.now() - ultimaLectura) / 1000;
+  const lista = [...desconocidos];
+  if (errOnline || !ultimaLectura || edad > 3) {
+    b.className = "banner bad";
+    b.innerHTML = `SIN DATOS DEL PLC ${ultimaLectura ? `desde hace ${Math.round(edad)} s` : ""}: no usar para diagnóstico.<small>${esc(errOnline || "Esperando la primera lectura…")}</small>`;
+  } else {
+    const sg = PUENTE.seguridad || {nivel:"bajo", detalle:"Nivel de seguridad de la conexión desconocido."};
+    b.className = "banner " + (sg.nivel === "alto" ? "ok" : "warn");
+    b.innerHTML = `EN LÍNEA · SOLO LECTURA · ${esc(PUENTE.plc)} · lectura hace ${edad.toFixed(1)} s<span class="seg">${sg.nivel === "alto" ? "Conexión segura" : sg.nivel === "medio" ? "Conexión con observaciones" : "Conexión NO segura"}: ${esc(sg.detalle)}</span><small>${lista.length ? `${lista.length} señales sin dato (se muestran como «SIN DATO»): ${esc(lista.slice(0,12).join(", "))}${lista.length>12?"…":""}` : "Todas las señales del análisis se leen del PLC."} La simulación está detenida: todo lo que ves viene del PLC.</small>`;
+  }
+}
+$("#online").addEventListener("click", () => {
+  const b = $("#banner");
+  if (!PUENTE) {
+    b.className = "banner info";
+    b.innerHTML = `El modo en línea necesita el programa <b>Puente PLC</b> corriendo en la computadora del técnico, conectada a la red del PLC. Desde esta página solo se simula.<small>El puente es de solo lectura, escucha solo en esa computadora y no envía nada a internet. Ver LEEME del paquete.</small>`;
+    return;
+  }
+  online = !online;
+  $("#sim").classList.toggle("online-on", online);
+  $("#online").textContent = online ? "Desconectar" : "Conectar al PLC";
+  $("#ins").classList.toggle("ro", online);
+  $("#simtit").textContent = online ? "En línea con el PLC" : "Simulación en vivo";
+  $("#simhint").classList.toggle("hide", online);
+  $("#pausa").disabled = online; $("#reini").disabled = online;
+  clearInterval(timerOnline);
+  if (online && A._orig) { restaurarOriginal(A); render(); }
+  $("#ver").classList.toggle("hide", online || !A.despues);
+  if (online) { forz = {}; pulsados = {}; ultimaLectura = 0; errOnline = ""; leerPLC(); timerOnline = setInterval(leerPLC, 300); }
+  else { desconocidos = new Set(); inicial(); panelIO(); }
+});
+
+/* ===== Exportar / importar análisis ===== */
+$("#expJson").addEventListener("click", async e => {
+  const base = {...A}; if (base._orig) { base.redes = base._orig; base.variables = base._varsOrig; base.pista = base._pistaOrig; }
+  delete base._orig; delete base._varsOrig; delete base._pistaOrig; if (A._orig) { delete base.parametros; delete base.contarArranques; }
+  const datos = JSON.stringify({...base, chat:[], formato:"descifrador-plc-1"}, null, 1), nombre = "analisis_plc.json";
+  try { const d = await window.claude?.use?.("downloads"); if (d) { await d.save({filename:nombre, data:datos}); return; } } catch (err) { if (err?.code === "declined") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([datos], {type:"application/json"})); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+});
+$("#impJson").addEventListener("click", () => $("#impFile").click());
+$("#impFile").addEventListener("change", async () => {
+  const f = $("#impFile").files[0]; $("#impFile").value = "";
+  if (!f) return;
+  try {
+    if (f.size > 2e6) throw 0;
+    const d = JSON.parse(await f.text());
+    if (!d || !Array.isArray(d.redes)) throw 0;
+    for (const k of ["entradas","variables","hallazgos","secuencia","preguntas"]) if (d[k] !== undefined && !Array.isArray(d[k])) throw 0;
+    d.chat = []; restaurarOriginal(A); A = d; esEjemplo = false; progTexto = String(d.programa || ""); $("#prog").value = progTexto;
+    render(); $("#st").textContent = "Análisis importado.";
+  } catch { $("#st").textContent = "Ese archivo no es un análisis válido del Descifrador."; }
+});
+
 /* ===== Exportar ===== */
 const csv = () => ["Original;Nombre;Tipo;Comentario;Confianza", ...(A.variables||[]).map(v=>[v.original,v.nombre,v.tipo,v.comentario,v.confianza].map(x=>`"${String(x??"").replace(/"/g,'""')}"`).join(";"))].join("\n");
 async function copiar(t, b){ try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = "Copiado"; setTimeout(()=>b.textContent=o,1500); } catch { b.textContent = "No se pudo copiar"; } }
 $("#cpVars").addEventListener("click", e => copiar(csv(), e.currentTarget));
 $("#cpDoc").addEventListener("click", e => copiar(documento(), e.currentTarget));
-$("#cpFix").addEventListener("click", e => copiar(A.corregido || "", e.currentTarget));
+$("#cpFix").addEventListener("click", e => copiar(conLeyenda(A.corregido) || "", e.currentTarget));
 $("#dl").addEventListener("click", async e => {
   const b = e.currentTarget;
   try { const d = await window.claude?.use?.("downloads"); if (!d) throw 0; await d.save({filename:"documentacion_programa.md", data:documento()}); }
