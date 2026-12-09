@@ -96,7 +96,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <div class="in">
   <a class="mark" href="#top">Juan Simón Arias<i></i></a>
   <button class="burger" id="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span></button>
-  <nav id="menu"><a href="#sobre-mi">Sobre mí</a><a href="#indice">Índice</a><a href="#proyectos">Proyectos</a><a href="#otros">Otros</a><a href="#contacto">Contacto</a></nav>
+  <nav id="menu"><a href="#top">Inicio</a><a href="#como-trabajo">Cómo trabajo</a><a href="#indice">Índice</a><a href="#proyectos">Proyectos</a><a href="#contacto">Contacto</a></nav>
  </div>
 </header>
 <section class="band landing" id="top">
@@ -111,7 +111,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
    </div>
   </div>
  </div>
- <a class="scrollcue" href="#sobre-mi" aria-label="Bajar a Sobre mí"><i></i>Deslizá</a>
+ <a class="scrollcue" href="#como-trabajo" aria-label="Bajar a Cómo trabajo"><i></i>Deslizá</a>
 </section>
 <script>
 {const nav=document.getElementById("nav"),b=document.getElementById("burger"),menu=document.getElementById("menu");let last=scrollY;
@@ -133,10 +133,10 @@ if(!nav.classList.contains("open"))nav.classList.toggle("hide",y>last&&y>400);la
 .prof p{margin:0;color:var(--muted)}
 @media(max-width:860px){.prof{grid-template-columns:1fr;gap:14px}.prof>div{padding:20px}}
 </style>
-<section class="band sec about" id="sobre-mi">
+<section class="band sec about" id="como-trabajo">
  <div class="in">
-  <h2>Sobre mí</h2>
-  <p class="lead">Cómo trabajo, de la idea al programa funcionando.</p>
+  <h2>Cómo trabajo</h2>
+  <p class="lead">De la idea al programa funcionando.</p>
   <div class="prof">
    <div><h3>Del problema a la herramienta</h3><p>Arranco por alguien que necesita algo: una cafetería que no controla su stock, una escuela de técnicos sin software de video. Construyo para ese uso concreto.</p></div>
    <div><h3>Desarrollo asistido por IA</h3><p>Uso Claude, Claude Code, Google Antigravity, Google AI Studio y Gemini para diseñar, programar y probar rápido, y sumo IA dentro de los productos cuando aporta: lectura de facturas, chatbots, agentes, análisis de video.</p></div>
@@ -206,14 +206,6 @@ dd ul{margin:0;padding-left:20px}
 @media(max-width:640px){.grid{grid-template-columns:1fr}}
 </style>
 <main>
-<section class="band sec" id="proyectos">
- <div class="in">
-  <h2>Proyectos</h2>
-  <p class="lead">Primero los que tienen usuarios reales; después, los más técnicos. Cada ficha cuenta el problema, lo que hice y con qué.</p>
-  <div class="filters" id="filters"></div>
-  <div class="grid" id="cards"></div>
- </div>
-</section>
 
 <style>
 .others{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:24px;border-top:2px solid var(--ink)}
@@ -223,12 +215,20 @@ dd ul{margin:0;padding-left:20px}
 @media(max-width:1100px){.others{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.others{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.others{grid-template-columns:1fr}}
+.subsec{margin-top:clamp(56px,7vw,96px);padding-top:clamp(32px,4vw,48px);border-top:1px solid var(--line)}
+.subh{font-size:clamp(28px,3.4vw,40px)}
 </style>
-<section class="band sec" id="otros">
+<section class="band sec" id="proyectos">
  <div class="in">
-  <h2>Otros proyectos</h2>
+  <h2>Proyectos</h2>
+  <p class="lead">Primero los que tienen usuarios reales; después, los más técnicos. Cada ficha cuenta el problema, lo que hice y con qué.</p>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="cards"></div>
+  <div class="subsec" id="otros">
+  <h3 class="subh">Otros proyectos</h3>
   <p class="lead">Herramientas más chicas y experimentos.</p>
   <div class="others" id="others"></div>
+  </div>
  </div>
 </section>
 
