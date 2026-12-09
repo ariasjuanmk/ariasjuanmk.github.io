@@ -189,6 +189,28 @@ dd ul{margin:0;padding-left:20px}
 .foot .cvlink{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-decoration-color:var(--yel);text-decoration-thickness:3px;text-underline-offset:4px}
 .foot .mail{font-size:18px}
 .foot small{display:block;margin-top:32px;color:var(--muted);font-size:13px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:40px;align-items:start}
+.cform{display:grid;gap:14px;padding:28px;border:2px solid var(--ink);border-radius:12px;background:var(--bg)}
+.cform h3{font-family:var(--display);font-size:22px;margin:0}
+.cform label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.cform input,.cform textarea{font:inherit;font-weight:400;font-size:16px;padding:12px 14px;border:1px solid #bdbdbd;border-radius:8px;background:#fff;color:var(--ink);width:100%;box-sizing:border-box}
+.cform textarea{min-height:130px;resize:vertical}
+.cform input:focus,.cform textarea:focus{outline:3px solid var(--yel);outline-offset:1px;border-color:var(--ink)}
+.cform .send{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.cform .send button{font-weight:600}
+.cform .send .wa{background:var(--yel);border-color:var(--yel)}
+.cform .send .wa:hover{background:var(--ink);border-color:var(--ink)}
+.cform .hint{font-size:13px;color:var(--muted);margin:0}
+.cform .err{color:var(--red);font-size:14px;margin:0;min-height:1em}
+.where{display:grid;gap:12px}
+.where .pin{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px}
+.where .pin i{width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(229,38,44,.2);flex:none}
+.where .map{position:relative;width:100%;aspect-ratio:4/3;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--soft)}
+.where .map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.where .map span{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;z-index:0}
+.where .map iframe{z-index:1}
+.where small{margin:0}
+@media(max-width:720px){.cgrid{grid-template-columns:minmax(0,1fr);gap:28px}.cform{padding:20px}.where .map{aspect-ratio:1}}
 </style>
 <footer class="foot band" id="contacto">
  <div class="in">
@@ -201,6 +223,25 @@ dd ul{margin:0;padding-left:20px}
    <a class="cvlink" href="https://www.linkedin.com/in/juan-sim%C3%B3n-arias-/" target="_blank" rel="noopener">LinkedIn</a>
    <a class="cvlink" href="CV-Juan-Simon-Arias.pdf" download="CV-Juan-Simon-Arias.pdf">Descargar mi CV</a>
    <button id="copy" type="button">Copiar mail</button>
+  </div>
+  <div class="cgrid">
+   <form class="cform" id="cform" novalidate>
+    <h3>Dejame tu mensaje</h3>
+    <label><span>Nombre</span><input name="nombre" autocomplete="name" required></label>
+    <label><span>Tu mail o teléfono <span style="font-weight:400;color:var(--muted)">(opcional)</span></span><input name="contacto" autocomplete="email"></label>
+    <label><span>Mensaje</span><textarea name="mensaje" required placeholder="Contame qué necesitás"></textarea></label>
+    <p class="err" id="cerr" role="alert"></p>
+    <div class="send">
+     <button type="submit" class="wa" data-via="wa">Enviar por WhatsApp</button>
+     <button type="submit" data-via="mail">Enviar por mail</button>
+    </div>
+    <p class="hint">Se abre WhatsApp o tu programa de correo con el mensaje ya escrito.</p>
+   </form>
+   <div class="where">
+    <p class="pin"><i></i>San Carlos de Bariloche, Río Negro, Argentina</p>
+    <div class="map"><span>Mapa de Bariloche</span><iframe title="Mapa de San Carlos de Bariloche" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-71.42%2C-41.19%2C-71.20%2C-41.08&amp;layer=mapnik&amp;marker=-41.1335%2C-71.3103"></iframe></div>
+    <a class="cvlink" href="https://www.openstreetmap.org/?mlat=-41.1335&amp;mlon=-71.3103#map=12/-41.1335/-71.3103" target="_blank" rel="noopener">Ver en el mapa</a>
+   </div>
   </div>
   <small>Juan Simón Arias, 2026</small>
  </div>
@@ -253,6 +294,13 @@ F.innerHTML=Object.entries(A).map(([k,v])=>`<button type="button" data-k="${k}" 
 const setF=k=>{F.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));cards.querySelectorAll(".card").forEach(c=>c.hidden=!(k==="all"||c.dataset.a===k))};
 F.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setF(b.dataset.k)});
 document.getElementById("rows").addEventListener("click",e=>{const r=e.target.closest(".row");if(!r)return;e.preventDefault();setF("all");const el=document.getElementById("p-"+r.dataset.id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});
+{const f=document.getElementById("cform"),er=document.getElementById("cerr");let via="wa";
+f.querySelectorAll("button[data-via]").forEach(b=>b.addEventListener("click",()=>{via=b.dataset.via}));
+f.addEventListener("submit",e=>{e.preventDefault();const n=f.nombre.value.trim(),c=f.contacto.value.trim(),m=f.mensaje.value.trim();
+if(!n||!m){er.textContent=!n?"Escribí tu nombre.":"Escribí tu mensaje.";(!n?f.nombre:f.mensaje).focus();return}er.textContent="";
+const txt="Hola Juan, soy "+n+(c?" ("+c+")":"")+".\n\n"+m;
+const url=via==="wa"?"https://wa.me/5492984326327?text="+encodeURIComponent(txt):"mailto:ariasjuan.mk@gmail.com?subject="+encodeURIComponent("Contacto desde tu portfolio: "+n)+"&body="+encodeURIComponent(txt);
+const a=document.createElement("a");a.href=url;if(via==="wa"){a.target="_blank";a.rel="noopener"}document.body.appendChild(a);a.click();a.remove();});}
 document.getElementById("copy").addEventListener("click",async e=>{try{await navigator.clipboard.writeText("ariasjuan.mk@gmail.com");e.target.textContent="Copiado"}catch(_){e.target.textContent="Copialo a mano"}});
 }
 </script>
