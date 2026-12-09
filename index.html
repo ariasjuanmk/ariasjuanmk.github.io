@@ -338,7 +338,7 @@ dd ul{margin:0;padding-left:20px}
 .foot button:hover{background:var(--ink);color:var(--on-ink)}
 .foot .cvlink{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-decoration-color:var(--yel);text-decoration-thickness:3px;text-underline-offset:4px}
 .foot .mail{font-size:18px}
-.foot small{display:block;margin-top:32px;color:var(--muted);font-size:13px}
+.foot small{display:block;margin-top:56px;padding-top:24px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13px}
 .cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:40px;align-items:start}
 .cform{display:grid;gap:14px;padding:28px;border:2px solid var(--ink);border-radius:12px;background:var(--bg)}
 .cform h3{font-family:var(--display);font-size:22px;margin:0}
@@ -360,7 +360,8 @@ dd ul{margin:0;padding-left:20px}
 .where .map span{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;z-index:0}
 .where .map iframe{z-index:1}
 .where small{margin:0}
-.where .cvlink{justify-self:start;min-height:36px}
+.clinks{display:flex;flex-wrap:wrap;gap:8px 28px}
+.clinks .cvlink{min-height:40px}
 @media(max-width:720px){.cgrid{grid-template-columns:minmax(0,1fr);gap:28px}.cform{padding:20px}.where .map{aspect-ratio:1}}
 </style>
 <footer class="foot band" id="contacto">
@@ -383,9 +384,10 @@ dd ul{margin:0;padding-left:20px}
    <div class="where">
     <p class="pin"><i></i>San Carlos de Bariloche, Río Negro, Argentina</p>
     <div class="map"><span>Mapa de Bariloche</span><iframe title="Mapa de San Carlos de Bariloche" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-71.42%2C-41.19%2C-71.20%2C-41.08&amp;layer=mapnik&amp;marker=-41.1335%2C-71.3103"></iframe></div>
-    <a class="cvlink" href="https://www.openstreetmap.org/?mlat=-41.1335&amp;mlon=-71.3103#map=12/-41.1335/-71.3103" target="_blank" rel="noopener">Ver en el mapa</a>
-    <a class="cvlink" href="https://www.linkedin.com/in/juan-sim%C3%B3n-arias-/" target="_blank" rel="noopener">LinkedIn</a>
-    <a class="cvlink" href="CV-Juan-Simon-Arias.pdf" download="CV-Juan-Simon-Arias.pdf">Descargar mi CV</a>
+    <div class="clinks">
+     <a class="cvlink" href="https://www.linkedin.com/in/juan-sim%C3%B3n-arias-/" target="_blank" rel="noopener">LinkedIn</a>
+     <a class="cvlink" href="CV-Juan-Simon-Arias.pdf" download="CV-Juan-Simon-Arias.pdf">Descargar mi CV</a>
+    </div>
    </div>
   </div>
   <small>Juan Simón Arias, 2026</small>
